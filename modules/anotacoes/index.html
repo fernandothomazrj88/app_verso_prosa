@@ -1,7 +1,61 @@
-<!-- Versos & Narrativas | Módulo: Anotações e Citações | O conteúdo é montado pelo modules/module-loader.js -->
-<section id="anotacoes" class="page">
-        <div class="page-heading">
-          <img class="page-heading-emblem" src="./assets/login-emblem-approved-v6.png" alt="" aria-hidden="true"><p class="eyebrow">MARGENS, IDEIAS E PASSAGENS</p><h2>Anotações e Citações</h2><p class="muted">Aquelas ideias que merecem ser guardadas entre as páginas.</p></div>
-        <div class="notebook-card"><div class="notebook-heading"><span>✎</span><div><b>Uma nota à margem</b><small>Registre uma impressão, uma pergunta ou um trecho.</small></div></div><label>Livro relacionado<input class="field" id="noteBook" placeholder="Título do livro"></label><label>Sua anotação<textarea class="field" id="noteText" rows="5" placeholder="O que esta leitura fez você pensar?"></textarea></label><button class="primary" id="saveNote">Guardar no caderno</button></div>
-        <div class="section-heading"><div><p class="eyebrow">ARQUIVO PESSOAL</p><h3>Minhas anotações</h3></div></div><div id="notesList" class="notes-list"><p class="muted">Suas anotações aparecerão aqui.</p></div>
-      </section>
+<!-- VERSOS & NARRATIVAS | Anotações e Citações | V85 -->
+<section id="anotacoes" class="page annotations-module-page" aria-label="Anotações e Citações">
+  <header class="shelf-module-header annotations-module-header" aria-label="Anotações e Citações">
+    <span class="shelf-header-lamp shelf-header-lamp-left" aria-hidden="true"></span>
+    <span class="shelf-header-lamp shelf-header-lamp-right" aria-hidden="true"></span>
+    <img class="shelf-module-home-emblem" src="./assets/brand/verso-prosa-home-emblem.png" alt="" aria-hidden="true">
+    <h1>Anotações e Citações</h1>
+    <span class="shelf-module-divider" aria-hidden="true"></span>
+  </header>
+
+  <main class="annotations-main-content">
+    <div class="annotations-toolbar">
+      <button type="button" id="annotationsBackButton" class="annotations-back-button" aria-label="Voltar" title="Voltar">‹</button>
+      <span>SEU CADERNO DE LEITURA</span>
+      <button type="button" id="annotationsChangeBook" class="annotations-change-book" hidden>Trocar livro</button>
+    </div>
+
+    <section id="annotationsBookPicker" class="annotations-book-picker" hidden>
+      <div class="annotations-section-heading"><span class="annotations-heading-icon">▤</span><div><h2>Escolha um livro</h2><p>Selecione um exemplar da sua estante para consultar ou registrar anotações e citações.</p></div></div>
+      <div id="annotationsBookPickerList" class="annotations-book-picker-grid" aria-live="polite"></div>
+      <div id="annotationsLegacyNotes" class="annotations-legacy-notes" hidden></div>
+    </section>
+
+    <section id="annotationsBookPanel" class="annotations-book-panel" hidden>
+      <div class="annotations-book-hero">
+        <div class="annotations-book-cover" id="annotationsBookCover"><span>V&amp;N</span></div>
+        <div class="annotations-book-summary"><h2 id="annotationsBookTitle">Título do livro</h2><p id="annotationsBookAuthor">Autor</p><small id="annotationsBookStatus"></small></div>
+      </div>
+
+      <div class="annotations-tabs" id="annotationsTabs" role="tablist" aria-label="Tipo de registro">
+        <button type="button" class="active" data-annotation-tab="anotacao" role="tab" aria-selected="true"><span class="annotations-tab-icon">▤</span>Anotações</button>
+        <button type="button" data-annotation-tab="citacao" role="tab" aria-selected="false"><span class="annotations-tab-icon annotations-quote-icon">“</span>Citações</button>
+      </div>
+
+      <div class="annotations-list-heading"><div><h3 id="annotationsListTitle">Minhas anotações</h3><p id="annotationsListSubtitle">Ideias, impressões e perguntas registradas durante a leitura.</p></div><span id="annotationsCount" class="annotations-count">0</span></div>
+      <div id="annotationsEntriesList" class="annotations-entry-list" aria-live="polite"></div>
+
+      <button type="button" id="annotationsNewButton" class="annotations-new-button"><span aria-hidden="true">✎</span><span id="annotationsNewButtonLabel">Nova Anotação</span></button>
+
+      <form id="annotationsComposer" class="annotations-composer" hidden>
+        <div class="annotations-composer-heading"><div><small id="annotationsComposerEyebrow">CADERNO PESSOAL</small><h3 id="annotationsComposerTitle">Nova anotação</h3></div><button type="button" id="annotationsComposerClose" aria-label="Fechar formulário">×</button></div>
+        <label for="annotationsEntryTitle">Título <span>(opcional)</span></label>
+        <input id="annotationsEntryTitle" maxlength="120" placeholder="Ex.: Sobre a fé e a dúvida">
+        <label for="annotationsEntryText" id="annotationsEntryTextLabel">Sua anotação</label>
+        <textarea id="annotationsEntryText" rows="5" maxlength="4000" placeholder="Registre uma ideia, impressão ou pergunta que surgiu durante a leitura." required></textarea>
+        <label for="annotationsEntryPage" id="annotationsEntryPageLabel" hidden>Página (opcional)</label>
+        <input id="annotationsEntryPage" maxlength="40" placeholder="Ex.: 125" hidden>
+        <div class="annotations-composer-actions"><button type="button" id="annotationsComposerCancel" class="annotations-cancel-button">Cancelar</button><button type="submit" id="annotationsComposerSave" class="annotations-save-button">Guardar registro</button></div>
+        <p id="annotationsComposerFeedback" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <nav class="mock-bottom-nav annotations-bottom-nav" aria-label="Navegação principal">
+    <button data-page="inicio"><img class="home-nav-icon" src="./assets/icons/home-classic/3d-home-arch.png" alt="" aria-hidden="true"><span>Início</span></button>
+    <button data-page="estante"><img class="home-nav-icon" src="./assets/icons/home-classic/3d-bookshelf.png" alt="" aria-hidden="true"><span>Estante</span></button>
+    <button class="mock-add-main" data-page="adicionar" aria-label="Adicionar livro"><img class="home-nav-plus-icon" src="./assets/icons/home-classic/3d-plus-medallion.png" alt="" aria-hidden="true"></button>
+    <button data-page="descobrir"><img class="home-nav-icon" src="./assets/icons/home-classic/3d-magnifier.png" alt="" aria-hidden="true"><span>Descobrir</span></button>
+    <button data-page="mais"><img class="home-nav-icon" src="./assets/icons/home-classic/3d-sliders.png" alt="" aria-hidden="true"><span>Config</span></button>
+  </nav>
+</section>

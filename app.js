@@ -41,6 +41,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   let selectedBook = null;
   let detailsReturnPage = 'estante';
   let activeBookDetailTab = 'sobre';
+  let activeNotebookTab = 'anotacao';
+  let annotationsBackTarget = 'mais';
+  let annotationsReturnPage = 'mais';
 
   function normalizeEmail(value) {
     return String(value || '').trim().toLowerCase();
@@ -218,6 +221,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     console.info('[Versos & Narrativas] perfil ativo:', identity.key, identity.email);
   }
 
+  function openAnnotationsModule(tab = 'anotacao', fromDetails = false) {
+    const currentPage = String(document.body.dataset.vpPage || 'inicio');
+    activeNotebookTab = tab === 'citacao' ? 'citacao' : 'anotacao';
+    if (fromDetails || currentPage === 'detalhes-livro') {
+      annotationsBackTarget = 'detalhes-livro';
+      annotationsReturnPage = detailsReturnPage || 'estante';
+    } else {
+      annotationsBackTarget = ['mais', 'modulos', 'inicio', 'estante'].includes(currentPage) ? currentPage : 'mais';
+      annotationsReturnPage = annotationsBackTarget;
+      selectedBook = null;
+    }
+    openPage('anotacoes');
+  }
+
   function openPage(id) {
     const targetPage = document.getElementById(String(id || ''));
     if (!targetPage || !targetPage.classList.contains('page')) {
@@ -232,7 +249,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       page.classList.toggle('active', active);
       page.setAttribute('aria-hidden', active ? 'false' : 'true');
     });
-    const navPage = id === 'detalhes-livro' ? detailsReturnPage : (id === 'modulos' ? 'mais' : id);
+    const navPage = id === 'detalhes-livro' ? detailsReturnPage : (id === 'anotacoes' ? annotationsReturnPage : (id === 'modulos' ? 'mais' : id));
     $$('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.page === navPage));
     $$('.mock-bottom-nav button[data-page]').forEach(button => button.classList.toggle('active', button.dataset.page === navPage));
     document.body.dataset.vpPage = id;
@@ -630,8 +647,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       event.preventDefault();
       if (nav.dataset.openCurrentBook === 'true') {
         const current = cloud.books.find(book => String(book.status || '').toLowerCase() === 'lendo') || cloud.books[0];
-        if (current) openBook(current, nav.dataset.detailTab || 'sobre');
-        else { openPage('estante'); toast('Adicione um livro à sua estante para registrar uma resenha ou citação.'); }
+        if (current) {
+          const requestedTab = nav.dataset.detailTab || 'sobre';
+          openBook(current, requestedTab === 'resenha' ? 'resenha' : 'sobre');
+          if (requestedTab === 'citacoes') openAnnotationsModule('citacao', true);
+          else if (requestedTab === 'anotacoes') openAnnotationsModule('anotacao', true);
+        } else { openPage('estante'); toast('Adicione um livro à sua estante para registrar uma resenha ou citação.'); }
+        return;
+      }
+      if (nav.dataset.page === 'anotacoes') {
+        openAnnotationsModule(nav.dataset.notebookTab || 'anotacao');
+        document.body.classList.remove('library-menu-open');
         return;
       }
       openPage(nav.dataset.page);
@@ -866,7 +892,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       <article class="detail-entry-card">
         <button type="button" class="entry-delete" data-entry-delete="${escapeHtml(item.id)}" aria-label="Excluir registro">Excluir ×</button>
         <small>${type === 'citacao' && item.page ? `Página ${escapeHtml(item.page)} · ` : ''}${escapeHtml(item.date || 'Registro pessoal')}</small>
-        <p>${escapeHtml(item.text || '')}</p>
+        <p>${escapeHtml(notebookEntryParts(item).title)}<br>${escapeHtml(notebookEntryParts(item).body)}</p>
       </article>`).join('') : `<div class="detail-empty">${type === 'anotacao' ? 'Você ainda não registrou anotações para este livro.' : 'Nenhuma citação foi guardada para este livro.'}</div>`;
     $('#bookDetailNotesList').innerHTML = renderCards(notes, 'anotacao');
     $('#bookDetailQuotesList').innerHTML = renderCards(quotes, 'citacao');
@@ -974,7 +1000,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   $('#bookDetailTabs').addEventListener('click', event => {
     const button = event.target.closest('[data-book-tab]');
-    if (button) setBookDetailTab(button.dataset.bookTab);
+    if (!button) return;
+    if (button.dataset.bookTab === 'anotacoes') { openAnnotationsModule('anotacao', true); return; }
+    if (button.dataset.bookTab === 'citacoes') { openAnnotationsModule('citacao', true); return; }
+    setBookDetailTab(button.dataset.bookTab);
   });
 
   async function saveCurrentBookEntry(type, text, extra = {}) {
@@ -987,6 +1016,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     cloud.bookEntries.unshift(result.entry);
     renderBookDetailEntries();
+    if (document.body.dataset.vpPage === 'anotacoes') renderNotes();
     return result.entry;
   }
 
@@ -1052,19 +1082,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch (error) { toast(error.message || 'Não foi possível salvar a avaliação.'); }
   });
 
-  $('#detalhes-livro').addEventListener('click', async event => {
+  $('#detalhes-livro').addEventListener('click', event => {
     const button = event.target.closest('[data-entry-delete]');
-    if (!button || !session?.token) return;
-    const id = button.dataset.entryDelete;
-    button.disabled = true;
-    try {
-      await api('deleteBookEntry', { token: session.token, entryId: id });
-      cloud.bookEntries = cloud.bookEntries.filter(item => String(item.id) !== String(id));
-      renderBookDetailEntries();
-      renderNotes();
-      toast('Registro removido.');
-    } catch (error) { toast(error.message || 'Não foi possível remover o registro.'); }
-    finally { button.disabled = false; }
+    if (button) deleteBookEntry(button, false);
   });
 
   $$('[data-dialog-close]').forEach(button => button.addEventListener('click', () => {
@@ -1293,33 +1313,169 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderBooks();
   }));
 
-  $('#saveNote').addEventListener('click', async () => {
-    const text = $('#noteText').value.trim();
-    if (!text) { toast('Escreva sua anotação primeiro.'); return; }
-    if (!session?.token) { toast('Entre na sua conta antes de guardar uma anotação.'); return; }
-    const button = $('#saveNote');
-    button.disabled = true;
-    try {
-      const result = await api('saveNote', { token: session.token, note: { book: $('#noteBook').value.trim() || 'Anotação livre', text } });
-      cloud.notes.unshift(result.note);
-      $('#noteText').value = '';
-      $('#noteBook').value = '';
-      renderNotes();
-      toast('Anotação guardada no seu caderno.');
-    } catch (error) { toast(error.message); }
-    finally { button.disabled = false; }
-  });
+  function notebookEntryParts(entry) {
+    const raw = String(entry?.text || '');
+    const divider = raw.indexOf('\n\n');
+    if (divider > 0) return { title: raw.slice(0, divider).trim(), body: raw.slice(divider + 2).trim() };
+    const firstLine = raw.split(/\r?\n/)[0].trim();
+    return { title: entry?.type === 'citacao' ? 'Citação' : 'Anotação', body: raw || firstLine };
+  }
 
   function renderNotes() {
-    const target = $('#notesList');
-    const bookNotes = (cloud.bookEntries || []).filter(entry => entry.type === 'anotacao');
-    const allNotes = [
-      ...cloud.notes.map(note => ({ book: note.book, date: note.date, text: note.text })),
-      ...bookNotes.map(note => ({ book: note.bookTitle, date: note.date, text: note.text }))
-    ].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-    target.innerHTML = allNotes.length
-      ? allNotes.map(note => `<article class="note-item"><b>${escapeHtml(note.book || 'Anotação livre')}</b><small> · ${escapeHtml(note.date || 'Registro pessoal')}</small><p>${escapeHtml(note.text || '')}</p></article>`).join('')
-      : '<p class="muted">Seu caderno ainda está em branco. A primeira anotação pode começar aqui.</p>';
+    const picker = $('#annotationsBookPicker');
+    const panel = $('#annotationsBookPanel');
+    const changeBook = $('#annotationsChangeBook');
+    if (!picker || !panel) return;
+    const hasBook = Boolean(selectedBook);
+    picker.hidden = hasBook;
+    panel.hidden = !hasBook;
+    changeBook.hidden = !hasBook;
+
+    if (!hasBook) {
+      const list = $('#annotationsBookPickerList');
+      const books = Array.isArray(cloud.books) ? cloud.books : [];
+      list.innerHTML = books.length ? books.map(book => {
+        const image = safeImageUrl(book.capa || book.cover || '');
+        return `<button type="button" class="annotations-book-choice" data-annotation-book-id="${escapeHtml(book.id)}">
+          ${image ? `<img src="${escapeHtml(image)}" alt="" loading="lazy">` : '<span class="annotations-book-cover"><span>V&amp;N</span></span>'}
+          <span><b>${escapeHtml(book.titulo || 'Livro sem título')}</b><small>${escapeHtml(book.autor || 'Autor não informado')}</small></span>
+        </button>`;
+      }).join('') : '<div class="annotations-empty">Sua estante ainda está vazia. Adicione um livro para começar a guardar suas anotações e citações.</div>';
+      const legacy = $('#annotationsLegacyNotes');
+      const older = Array.isArray(cloud.notes) ? cloud.notes : [];
+      legacy.hidden = !older.length;
+      legacy.innerHTML = older.length ? `<b class="annotations-legacy-heading">Registros anteriores</b><small> Anotações antigas do caderno geral, preservadas na sua conta.</small>` + older.map(note => `<article class="annotations-legacy-item"><b>${escapeHtml(note.book || 'Anotação livre')}</b><small>${escapeHtml(note.date || 'Registro pessoal')}</small><p>${escapeHtml(note.text || '')}</p></article>`).join('') : '';
+      $('#annotationsComposer').hidden = true;
+      return;
+    }
+
+    const image = safeImageUrl(selectedBook.capa || selectedBook.cover || '');
+    $('#annotationsBookCover').innerHTML = image ? `<img src="${escapeHtml(image)}" alt="Capa de ${escapeHtml(selectedBook.titulo || 'livro')}">` : '<span>V&amp;N</span>';
+    const coverImage = $('#annotationsBookCover img');
+    if (coverImage) coverImage.addEventListener('error', () => { $('#annotationsBookCover').innerHTML = '<span>V&amp;N</span>'; }, { once: true });
+    $('#annotationsBookTitle').textContent = selectedBook.titulo || 'Livro sem título';
+    $('#annotationsBookAuthor').textContent = selectedBook.autor || 'Autor não informado';
+    $('#annotationsBookStatus').textContent = selectedBook.status || '';
+
+    const isQuote = activeNotebookTab === 'citacao';
+    $$('#annotationsTabs [data-annotation-tab]').forEach(button => {
+      const active = button.dataset.annotationTab === activeNotebookTab;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-selected', String(active));
+    });
+    $('#annotationsListTitle').textContent = isQuote ? 'Minhas citações' : 'Minhas anotações';
+    $('#annotationsListSubtitle').textContent = isQuote ? 'Passagens marcantes que você deseja guardar.' : 'Ideias, impressões e perguntas registradas durante a leitura.';
+    $('#annotationsNewButtonLabel').textContent = isQuote ? 'Nova Citação' : 'Nova Anotação';
+    $('#annotationsEntryTextLabel').textContent = isQuote ? 'Citação' : 'Sua anotação';
+    $('#annotationsComposerEyebrow').textContent = isQuote ? 'PASSAGEM MARCANTE' : 'CADERNO PESSOAL';
+    $('#annotationsComposerTitle').textContent = isQuote ? 'Guardar citação' : 'Nova anotação';
+    $('#annotationsEntryText').placeholder = isQuote ? 'Escreva ou transcreva a passagem que deseja guardar...' : 'Registre uma ideia, impressão ou pergunta que surgiu durante a leitura.';
+    $('#annotationsEntryPageLabel').hidden = !isQuote;
+    $('#annotationsEntryPage').hidden = !isQuote;
+    const entries = (cloud.bookEntries || []).filter(entry => String(entry.bookId) === String(selectedBook.id) && entry.type === activeNotebookTab);
+    $('#annotationsCount').textContent = String(entries.length);
+    const icon = isQuote
+      ? '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 10H8a7 7 0 0 0-7 7v8h18V10Zm29 0H37a7 7 0 0 0-7 7v8h18V10ZM1 25c0 9 6 14 15 15M30 25c0 9 6 14 15 15"/></svg>'
+      : '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 4h25l8 8v31H8zM32 4v10h9M15 21h19M15 28h19M15 35h13"/><path d="m28 41 12-12 5 5-12 12-7 2z"/></svg>';
+    $('#annotationsEntriesList').innerHTML = entries.length ? entries.map(entry => {
+      const parts = notebookEntryParts(entry);
+      const body = parts.body || entry.text || '';
+      const preview = body.length > 118 ? body.slice(0, 115) + '…' : body;
+      const meta = [isQuote && entry.page ? `Página ${escapeHtml(entry.page)}` : '', escapeHtml(entry.date || 'Registro pessoal')].filter(Boolean).join(' · ');
+      return `<article class="annotations-entry-card">
+        <span class="annotations-entry-icon">${icon}</span>
+        <div class="annotations-entry-copy"><h4>${escapeHtml(parts.title || (isQuote ? 'Citação' : 'Anotação'))}</h4><div class="annotations-entry-meta">${meta}</div><p>${escapeHtml(preview)}</p></div>
+        <div class="annotations-entry-actions"><button type="button" class="annotations-entry-menu" aria-label="Opções do registro" aria-expanded="false">⋮</button><button type="button" class="annotations-entry-delete" data-entry-delete="${escapeHtml(entry.id)}" hidden>Excluir</button></div>
+      </article>`;
+    }).join('') : `<div class="annotations-empty">${isQuote ? 'Você ainda não guardou citações deste livro.' : 'Você ainda não registrou anotações para este livro.'}<br>${isQuote ? 'Guarde aqui uma passagem que merece permanecer com você.' : 'Sua primeira anotação pode começar aqui.'}</div>`;
+  }
+
+  function openAnnotationsComposer() {
+    if (!selectedBook) { toast('Escolha um livro antes de criar um registro.'); return; }
+    const form = $('#annotationsComposer');
+    form.hidden = false;
+    $('#annotationsEntryTitle').value = '';
+    $('#annotationsEntryText').value = '';
+    $('#annotationsEntryPage').value = '';
+    $('#annotationsComposerFeedback').textContent = '';
+    $('#annotationsEntryText').focus({ preventScroll: true });
+    form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  $('#annotationsBackButton').addEventListener('click', () => {
+    $('#annotationsComposer').hidden = true;
+    if (annotationsBackTarget === 'detalhes-livro' && selectedBook) {
+      activeBookDetailTab = 'sobre';
+      openPage('detalhes-livro');
+    } else {
+      if (annotationsBackTarget === 'estante') selectedBook = null;
+      openPage(annotationsBackTarget || 'mais');
+    }
+  });
+  $('#annotationsChangeBook').addEventListener('click', () => {
+    selectedBook = null;
+    $('#annotationsComposer').hidden = true;
+    renderNotes();
+    $('#anotacoes .annotations-main-content')?.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('#annotationsBookPickerList').addEventListener('click', event => {
+    const button = event.target.closest('[data-annotation-book-id]');
+    if (!button) return;
+    selectedBook = cloud.books.find(book => String(book.id) === String(button.dataset.annotationBookId)) || null;
+    renderNotes();
+  });
+  $('#annotationsTabs').addEventListener('click', event => {
+    const button = event.target.closest('[data-annotation-tab]');
+    if (!button) return;
+    activeNotebookTab = button.dataset.annotationTab === 'citacao' ? 'citacao' : 'anotacao';
+    $('#annotationsComposer').hidden = true;
+    renderNotes();
+  });
+  $('#annotationsNewButton').addEventListener('click', openAnnotationsComposer);
+  $('#annotationsComposerClose').addEventListener('click', () => { $('#annotationsComposer').hidden = true; });
+  $('#annotationsComposerCancel').addEventListener('click', () => { $('#annotationsComposer').hidden = true; });
+  $('#annotationsEntriesList').addEventListener('click', event => {
+    const menu = event.target.closest('.annotations-entry-menu');
+    if (menu) {
+      const del = menu.parentElement.querySelector('[data-entry-delete]');
+      const showing = !del.hidden;
+      del.hidden = showing;
+      menu.setAttribute('aria-expanded', String(!showing));
+      return;
+    }
+    const del = event.target.closest('[data-entry-delete]');
+    if (del) deleteBookEntry(del, true);
+  });
+  $('#annotationsComposer').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!selectedBook || !session?.token) { toast('Entre na sua conta e escolha um livro para continuar.'); return; }
+    const title = $('#annotationsEntryTitle').value.trim();
+    const body = $('#annotationsEntryText').value.trim();
+    if (!body) { $('#annotationsComposerFeedback').textContent = 'Escreva o conteúdo antes de guardar.'; return; }
+    const storedText = title ? `${title}\n\n${body}` : body;
+    const button = $('#annotationsComposerSave');
+    button.disabled = true;
+    try {
+      await saveCurrentBookEntry(activeNotebookTab, storedText, { page: activeNotebookTab === 'citacao' ? $('#annotationsEntryPage').value.trim() : '' });
+      $('#annotationsComposer').hidden = true;
+      toast(activeNotebookTab === 'citacao' ? 'Citação guardada neste livro.' : 'Anotação guardada neste livro.');
+    } catch (error) {
+      $('#annotationsComposerFeedback').textContent = error.message || 'Não foi possível guardar o registro.';
+    } finally { button.disabled = false; }
+  });
+
+  async function deleteBookEntry(button, fromAnnotations = false) {
+    if (!session?.token) return;
+    const id = button.dataset.entryDelete;
+    button.disabled = true;
+    try {
+      await api('deleteBookEntry', { token: session.token, entryId: id });
+      cloud.bookEntries = cloud.bookEntries.filter(item => String(item.id) !== String(id));
+      renderBookDetailEntries();
+      renderNotes();
+      toast('Registro removido.');
+    } catch (error) { toast(error.message || 'Não foi possível remover o registro.'); }
+    finally { button.disabled = false; }
   }
 
   // Planejamento de Leituras — plano, metas, cronograma e progresso por perfil.

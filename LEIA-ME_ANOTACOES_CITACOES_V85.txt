@@ -1,0 +1,23 @@
+VERSOS & NARRATIVAS — ANOTAÇÕES E CITAÇÕES V85
+
+O que mudou
+- Tela Anotações e Citações refeita conforme o mockup enviado.
+- Cabeçalho e menu inferior seguem o padrão da biblioteca.
+- A ficha do livro abre Anotações ou Citações nesta tela dedicada.
+- Ao entrar pelo Config, o usuário escolhe um livro da própria estante.
+- Registros são salvos pelo backend existente em REGISTROS_LIVROS, associados ao livro e ao usuário autenticado.
+- Inclui abas Anotações/Citações, cadastro de novo registro, página opcional para citações e exclusão de registros.
+- Anotações antigas do caderno geral permanecem preservadas e são mostradas na tela de escolha do livro.
+
+Publicação
+1. Substitua no GitHub a pasta app_verso_prosa-main pela pasta deste pacote.
+2. Faça commit/push e aguarde o GitHub Pages publicar.
+3. Feche e reabra o aplicativo para atualizar o cache (Service Worker v85).
+
+Apps Script / planilha
+- NÃO é necessário atualizar Code.gs nesta versão.
+- O módulo utiliza as ações saveBookEntry e deleteBookEntry que já existem no backend publicado para Detalhes do Livro.
+- NÃO execute inicialização do banco; não altere propriedades nem credenciais do Google Books.
+
+Compatibilidade dos títulos
+O título opcional do registro é armazenado na primeira linha do campo texto, seguido por uma linha em branco e o corpo. Isso mantém compatibilidade com o backend existente, sem mudar as colunas da planilha. Registros antigos em texto simples continuam sendo exibidos.
