@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let activeNotebookTab = 'anotacao';
   let annotationsBackTarget = 'mais';
   let annotationsReturnPage = 'mais';
+  let annotationsPickerOpen = false;
 
   function normalizeEmail(value) {
     return String(value || '').trim().toLowerCase();
@@ -225,12 +226,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     const currentPage = String(document.body.dataset.vpPage || 'inicio');
     activeNotebookTab = tab === 'citacao' ? 'citacao' : 'anotacao';
     if (fromDetails || currentPage === 'detalhes-livro') {
+      annotationsPickerOpen = false;
       annotationsBackTarget = 'detalhes-livro';
       annotationsReturnPage = detailsReturnPage || 'estante';
     } else {
       annotationsBackTarget = ['mais', 'modulos', 'inicio', 'estante'].includes(currentPage) ? currentPage : 'mais';
       annotationsReturnPage = annotationsBackTarget;
-      selectedBook = null;
+      const shelfBooks = Array.isArray(cloud.books) ? cloud.books : [];
+      selectedBook = shelfBooks.find(book => String(book.status || '').toLowerCase().includes('lendo')) || shelfBooks[0] || null;
+      annotationsPickerOpen = !selectedBook;
     }
     openPage('anotacoes');
   }
@@ -1326,14 +1330,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     const panel = $('#annotationsBookPanel');
     const changeBook = $('#annotationsChangeBook');
     if (!picker || !panel) return;
-    const hasBook = Boolean(selectedBook);
+    const books = Array.isArray(cloud.books) ? cloud.books : [];
+    if (!selectedBook && !annotationsPickerOpen && books.length) {
+      selectedBook = books.find(book => String(book.status || '').toLowerCase().includes('lendo')) || books[0];
+    }
+    const hasBook = Boolean(selectedBook) && !annotationsPickerOpen;
     picker.hidden = hasBook;
     panel.hidden = !hasBook;
     changeBook.hidden = !hasBook;
 
     if (!hasBook) {
       const list = $('#annotationsBookPickerList');
-      const books = Array.isArray(cloud.books) ? cloud.books : [];
       list.innerHTML = books.length ? books.map(book => {
         const image = safeImageUrl(book.capa || book.cover || '');
         return `<button type="button" class="annotations-book-choice" data-annotation-book-id="${escapeHtml(book.id)}">
@@ -1381,11 +1388,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       const parts = notebookEntryParts(entry);
       const body = parts.body || entry.text || '';
       const preview = body.length > 118 ? body.slice(0, 115) + '…' : body;
-      const meta = [isQuote && entry.page ? `Página ${escapeHtml(entry.page)}` : '', escapeHtml(entry.date || 'Registro pessoal')].filter(Boolean).join(' · ');
+      const meta = [isQuote && entry.page ? `p. ${escapeHtml(entry.page)}` : '', escapeHtml(entry.date || 'Registro pessoal')].filter(Boolean).join(' · ');
       return `<article class="annotations-entry-card">
         <span class="annotations-entry-icon">${icon}</span>
-        <div class="annotations-entry-copy"><h4>${escapeHtml(parts.title || (isQuote ? 'Citação' : 'Anotação'))}</h4><div class="annotations-entry-meta">${meta}</div><p>${escapeHtml(preview)}</p></div>
-        <div class="annotations-entry-actions"><button type="button" class="annotations-entry-menu" aria-label="Opções do registro" aria-expanded="false">⋮</button><button type="button" class="annotations-entry-delete" data-entry-delete="${escapeHtml(entry.id)}" hidden>Excluir</button></div>
+        <div class="annotations-entry-copy"><h4>${escapeHtml(parts.title || (isQuote ? 'Citação' : 'Anotação'))}</h4><p>${escapeHtml(preview)}</p></div>
+        <div class="annotations-entry-actions"><span class="annotations-entry-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>${meta}</span><button type="button" class="annotations-entry-menu" aria-label="Opções do registro" aria-expanded="false">⋮</button><button type="button" class="annotations-entry-delete" data-entry-delete="${escapeHtml(entry.id)}" hidden>Excluir</button></div>
       </article>`;
     }).join('') : `<div class="annotations-empty">${isQuote ? 'Você ainda não guardou citações deste livro.' : 'Você ainda não registrou anotações para este livro.'}<br>${isQuote ? 'Guarde aqui uma passagem que merece permanecer com você.' : 'Sua primeira anotação pode começar aqui.'}</div>`;
   }
@@ -1404,6 +1411,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   $('#annotationsBackButton').addEventListener('click', () => {
     $('#annotationsComposer').hidden = true;
+    if (annotationsPickerOpen && selectedBook) { annotationsPickerOpen = false; renderNotes(); return; }
     if (annotationsBackTarget === 'detalhes-livro' && selectedBook) {
       activeBookDetailTab = 'sobre';
       openPage('detalhes-livro');
@@ -1413,7 +1421,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
   $('#annotationsChangeBook').addEventListener('click', () => {
-    selectedBook = null;
+    annotationsPickerOpen = true;
+    $('#annotationsComposer').hidden = true;
+    renderNotes();
+    $('#anotacoes .annotations-main-content')?.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('#annotationsBookCover').addEventListener('click', () => {
+    if (!Array.isArray(cloud.books) || cloud.books.length < 2) return;
+    annotationsPickerOpen = true;
     $('#annotationsComposer').hidden = true;
     renderNotes();
     $('#anotacoes .annotations-main-content')?.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1422,6 +1437,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const button = event.target.closest('[data-annotation-book-id]');
     if (!button) return;
     selectedBook = cloud.books.find(book => String(book.id) === String(button.dataset.annotationBookId)) || null;
+    annotationsPickerOpen = !selectedBook;
     renderNotes();
   });
   $('#annotationsTabs').addEventListener('click', event => {
