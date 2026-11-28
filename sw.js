@@ -1,4 +1,4 @@
-const CACHE_NAME = 'versos-narrativas-v85';
+const CACHE_NAME = 'versos-narrativas-v86';
 const APP_FILES = [
   './',
   './index.html',
@@ -58,14 +58,14 @@ const APP_FILES = [
   './assets/login-emblem-gold-v5.png',
   './assets/scenes/login-bottom-approved-v6.webp',
   './style.css?v=home-v84',
-  './modules/anotacoes/anotacoes.css?v=85',
+  './modules/anotacoes/anotacoes.css?v=86',
   './modules/descobrir/descobrir.css?v=80',
   './modules/estante/estante.css?v=80',
   './modules/adicionar-livro/adicionar-livro.css?v=80',
   './modules/planejamento/planejamento.css?v=80',
   './modules/detalhes-livro/detalhes-livro.css?v=80',
-  './app.js?v=modular-v85',
-  './modules/module-loader.js?v=modular-v85',
+  './app.js?v=modular-v86',
+  './modules/module-loader.js?v=modular-v86',
   './modules/registry.json',
   './modules/home/index.html',
   './modules/estante/index.html',
