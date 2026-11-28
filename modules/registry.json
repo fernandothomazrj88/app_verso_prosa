@@ -1,5 +1,5 @@
 {
-  "version": "87",
+  "version": "88",
   "modules": [
     {
       "id": "inicio",
@@ -27,6 +27,13 @@
       "folder": "anotacoes",
       "title": "Anotações e Citações",
       "file": "./modules/anotacoes/index.html",
+      "target": "moduleHost"
+    },
+    {
+      "id": "resenhas",
+      "folder": "resenhas",
+      "title": "Resenhas do Livro",
+      "file": "./modules/resenhas/index.html",
       "target": "moduleHost"
     },
     {

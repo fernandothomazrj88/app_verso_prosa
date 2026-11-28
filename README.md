@@ -10,3 +10,6 @@ Aplicativo da Biblioteca Literária com módulo Planejamento de Leituras.
 4. Não execute a função de inicialização do banco. A aba `PLANOS_LEITURA` é criada automaticamente.
 
 O módulo Planejamento usa os livros reais do perfil autenticado e armazena plano, metas e cronograma na aba `PLANOS_LEITURA`, isolados por usuário.
+
+
+V88: módulo Resenhas do Livro integrado ao registro pessoal por exemplar.

@@ -45,6 +45,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   let annotationsBackTarget = 'mais';
   let annotationsReturnPage = 'mais';
   let annotationsPickerOpen = false;
+  let reviewsReturnPage = 'mais';
+  let reviewsPickerOpen = false;
 
   function normalizeEmail(value) {
     return String(value || '').trim().toLowerCase();
@@ -239,6 +241,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     openPage('anotacoes');
   }
 
+
+  function openResenhasModule(fromDetails = false) {
+    const currentPage = String(document.body.dataset.vpPage || 'inicio');
+    const books = Array.isArray(cloud.books) ? cloud.books : [];
+    if (fromDetails || currentPage === 'detalhes-livro') {
+      reviewsReturnPage = 'detalhes-livro';
+      reviewsPickerOpen = false;
+    } else {
+      reviewsReturnPage = currentPage === 'modulos' ? 'mais' : (['mais', 'inicio', 'estante'].includes(currentPage) ? currentPage : 'mais');
+      if (!selectedBook || !books.some(book => String(book.id) === String(selectedBook.id))) {
+        const reviewed = books.find(book => cloud.bookEntries.some(entry => String(entry.bookId) === String(book.id) && entry.type === 'resenha'));
+        selectedBook = reviewed || books.find(book => String(book.status || '').toLowerCase().includes('lendo')) || books[0] || null;
+      }
+      reviewsPickerOpen = !selectedBook;
+    }
+    openPage('resenhas');
+  }
+
   function openPage(id) {
     const targetPage = document.getElementById(String(id || ''));
     if (!targetPage || !targetPage.classList.contains('page')) {
@@ -253,7 +273,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       page.classList.toggle('active', active);
       page.setAttribute('aria-hidden', active ? 'false' : 'true');
     });
-    const navPage = id === 'detalhes-livro' ? detailsReturnPage : (id === 'anotacoes' ? annotationsReturnPage : (id === 'modulos' ? 'mais' : id));
+    const navPage = id === 'detalhes-livro' ? detailsReturnPage : (id === 'anotacoes' ? annotationsReturnPage : (id === 'resenhas' ? (reviewsReturnPage === 'detalhes-livro' ? detailsReturnPage : reviewsReturnPage) : (id === 'modulos' ? 'mais' : id)));
     $$('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.page === navPage));
     $$('.mock-bottom-nav button[data-page]').forEach(button => button.classList.toggle('active', button.dataset.page === navPage));
     document.body.dataset.vpPage = id;
@@ -272,6 +292,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (id === 'estante') renderBooks();
     if (id === 'descobrir') renderDiscover();
     if (id === 'anotacoes') renderNotes();
+    if (id === 'resenhas') renderReviews();
     if (id === 'calendario') renderGoal();
     if (id === 'detalhes-livro') renderBookDetails(activeBookDetailTab);
     return true;
@@ -653,14 +674,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         const current = cloud.books.find(book => String(book.status || '').toLowerCase() === 'lendo') || cloud.books[0];
         if (current) {
           const requestedTab = nav.dataset.detailTab || 'sobre';
-          openBook(current, requestedTab === 'resenha' ? 'resenha' : 'sobre');
-          if (requestedTab === 'citacoes') openAnnotationsModule('citacao', true);
-          else if (requestedTab === 'anotacoes') openAnnotationsModule('anotacao', true);
+          if (requestedTab === 'resenha') { selectedBook = current; reviewsReturnPage = 'mais'; reviewsPickerOpen = false; openPage('resenhas'); }
+          else {
+            openBook(current, 'sobre');
+            if (requestedTab === 'citacoes') openAnnotationsModule('citacao', true);
+            else if (requestedTab === 'anotacoes') openAnnotationsModule('anotacao', true);
+          }
         } else { openPage('estante'); toast('Adicione um livro à sua estante para registrar uma resenha ou citação.'); }
         return;
       }
       if (nav.dataset.page === 'anotacoes') {
         openAnnotationsModule(nav.dataset.notebookTab || 'anotacao');
+        document.body.classList.remove('library-menu-open');
+        return;
+      }
+      if (nav.dataset.page === 'resenhas') {
+        openResenhasModule(false);
         document.body.classList.remove('library-menu-open');
         return;
       }
@@ -841,6 +870,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     return cloud.bookEntries.filter(item => String(item.bookId) === String(selectedBook.id) && (!type || item.type === type));
   }
 
+
+  const REVIEW_HIGHLIGHTS_MARKER = '\n\n[[VP_REVIEW_HIGHLIGHTS_V1]]\n';
+  function parseReviewEntry(rawValue) {
+    const raw = String(rawValue || '');
+    const markerAt = raw.indexOf(REVIEW_HIGHLIGHTS_MARKER);
+    if (markerAt >= 0) {
+      const body = raw.slice(0, markerAt).trim();
+      const encoded = raw.slice(markerAt + REVIEW_HIGHLIGHTS_MARKER.length).trim();
+      try {
+        const parsed = JSON.parse(encoded);
+        return { body, highlights: Array.isArray(parsed) ? parsed.map(item => String(item || '').trim()).filter(Boolean) : [] };
+      } catch (_) { return { body, highlights: [] }; }
+    }
+    const legacyMarker = '\n\nDestaques da leitura:\n';
+    const legacyAt = raw.indexOf(legacyMarker);
+    if (legacyAt >= 0) {
+      const body = raw.slice(0, legacyAt).trim();
+      const highlights = raw.slice(legacyAt + legacyMarker.length).split(/\r?\n/).map(line => line.replace(/^\s*(?:[•✓-]|\d+[.)])\s*/, '').trim()).filter(Boolean);
+      return { body, highlights };
+    }
+    return { body: raw.trim(), highlights: [] };
+  }
+  function serializeReviewEntry(body, highlights) {
+    const cleanBody = String(body || '').trim();
+    const cleanHighlights = (Array.isArray(highlights) ? highlights : []).map(item => String(item || '').trim()).filter(Boolean);
+    return cleanBody + (cleanHighlights.length ? REVIEW_HIGHLIGHTS_MARKER + JSON.stringify(cleanHighlights) : '');
+  }
+
   function formatBookDate(value) {
     const text = String(value || '').trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return text || 'Não registrada';
@@ -902,7 +959,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#bookDetailQuotesList').innerHTML = renderCards(quotes, 'citacao');
     const review = selectedBookEntries('resenha')[0];
     const reviewInput = $('#bookDetailReviewText');
-    if (reviewInput && document.activeElement !== reviewInput) reviewInput.value = review?.text || '';
+    if (reviewInput && document.activeElement !== reviewInput) {
+      const parsedReview = parseReviewEntry(review?.text || '');
+      reviewInput.value = parsedReview.body + (parsedReview.highlights.length ? '\n\nDestaques da leitura:\n' + parsedReview.highlights.map(item => '• ' + item).join('\n') : '');
+    }
     $('#bookDetailReviewFeedback').textContent = review ? `Última atualização: ${review.date || 'registro pessoal'}.` : 'Sua resenha ficará salva somente na sua conta.';
   }
 
@@ -1007,6 +1067,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!button) return;
     if (button.dataset.bookTab === 'anotacoes') { openAnnotationsModule('anotacao', true); return; }
     if (button.dataset.bookTab === 'citacoes') { openAnnotationsModule('citacao', true); return; }
+    if (button.dataset.bookTab === 'resenha') { openResenhasModule(true); return; }
     setBookDetailTab(button.dataset.bookTab);
   });
 
@@ -1021,6 +1082,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     cloud.bookEntries.unshift(result.entry);
     renderBookDetailEntries();
     if (document.body.dataset.vpPage === 'anotacoes') renderNotes();
+    if (document.body.dataset.vpPage === 'resenhas') renderReviews();
     return result.entry;
   }
 
@@ -1489,10 +1551,163 @@ document.addEventListener('DOMContentLoaded', async () => {
       cloud.bookEntries = cloud.bookEntries.filter(item => String(item.id) !== String(id));
       renderBookDetailEntries();
       renderNotes();
+      renderReviews();
       toast('Registro removido.');
     } catch (error) { toast(error.message || 'Não foi possível remover o registro.'); }
     finally { button.disabled = false; }
   }
+
+
+  function renderReviews() {
+    const picker = $('#reviewsBookPicker');
+    const panel = $('#reviewsBookPanel');
+    const changeBook = $('#reviewsChangeBook');
+    if (!picker || !panel) return;
+    const books = Array.isArray(cloud.books) ? cloud.books : [];
+    if (!selectedBook || !books.some(book => String(book.id) === String(selectedBook.id))) selectedBook = null;
+    const hasBook = Boolean(selectedBook) && !reviewsPickerOpen;
+    picker.hidden = hasBook;
+    panel.hidden = !hasBook;
+    changeBook.hidden = !hasBook || books.length < 2;
+
+    if (!hasBook) {
+      const list = $('#reviewsBookPickerList');
+      list.innerHTML = books.length ? books.map(book => {
+        const image = safeImageUrl(book.capa || book.cover || '');
+        const hasReview = cloud.bookEntries.some(entry => String(entry.bookId) === String(book.id) && entry.type === 'resenha');
+        return `<button type="button" class="reviews-book-choice" data-review-book-id="${escapeHtml(book.id)}">
+          ${image ? `<img src="${escapeHtml(image)}" alt="" loading="lazy">` : '<span class="reviews-book-cover"><span>V&amp;N</span></span>'}
+          <span><b>${escapeHtml(book.titulo || 'Livro sem título')}</b><small>${escapeHtml(book.autor || 'Autor não informado')}${hasReview ? ' · Resenha registrada' : ''}</small></span>
+        </button>`;
+      }).join('') : '<div class="reviews-empty-card"><h3>Sua estante ainda está vazia.</h3><p>Adicione um livro para começar a escrever suas resenhas.</p></div>';
+      $('#reviewsComposer').hidden = true;
+      return;
+    }
+
+    const coverUrl = safeImageUrl(selectedBook.capa || selectedBook.cover || '');
+    $('#reviewsBookCover').innerHTML = coverUrl ? `<img src="${escapeHtml(coverUrl)}" alt="Capa de ${escapeHtml(selectedBook.titulo || 'livro')}">` : '<span>V&amp;N</span>';
+    const coverImage = $('#reviewsBookCover img');
+    if (coverImage) coverImage.addEventListener('error', () => { $('#reviewsBookCover').innerHTML = '<span>V&amp;N</span>'; }, { once: true });
+    $('#reviewsBookTitle').textContent = selectedBook.titulo || 'Livro sem título';
+    $('#reviewsBookAuthor').textContent = selectedBook.autor || 'Autor não informado';
+    const statusText = String(selectedBook.status || 'Quero ler');
+    const statusEl = $('#reviewsBookStatus');
+    const isRead = /lido|conclu/i.test(statusText);
+    const isReading = /lendo|em leitura|andamento/i.test(statusText);
+    statusEl.textContent = (isRead ? '✓ ' : isReading ? '◷ ' : '◷ ') + statusText;
+    statusEl.classList.toggle('is-reading', isReading);
+    statusEl.classList.toggle('is-want', /quero/i.test(statusText));
+    const rating = Math.max(0, Math.min(5, Number(selectedBookDetails().rating) || 0));
+    $('#reviewsBookRating').innerHTML = Array.from({length:5}, (_, index) => `<span class="${index < rating ? '' : 'empty'}">${index < rating ? '★' : '☆'}</span>`).join('');
+
+    const review = selectedBookEntries('resenha')[0] || null;
+    const savedCard = $('#reviewsSavedCard');
+    const emptyCard = $('#reviewsEmptyCard');
+    savedCard.hidden = !review;
+    emptyCard.hidden = Boolean(review);
+    $('#reviewsComposer').hidden = true;
+    if (review) {
+      const parsed = parseReviewEntry(review.text);
+      $('#reviewsSavedDate').textContent = review.date || 'Registro pessoal';
+      $('#reviewsSavedBody').textContent = parsed.body || 'Resenha sem texto.';
+      $('#reviewsHighlightsList').innerHTML = parsed.highlights.length
+        ? parsed.highlights.map(item => `<li>${escapeHtml(item)}</li>`).join('')
+        : '<li class="reviews-highlights-empty">Nenhum destaque foi registrado para esta leitura.</li>';
+    } else {
+      $('#reviewsSavedDate').textContent = 'Ainda não registrada';
+      $('#reviewsSavedBody').textContent = '';
+      $('#reviewsHighlightsList').innerHTML = '<li class="reviews-highlights-empty">Se desejar, registre os trechos, temas ou ideias que mais marcaram sua leitura.</li>';
+    }
+    $('#reviewsEntryMenuPanel').hidden = true;
+    $('#reviewsEntryMenu').setAttribute('aria-expanded', 'false');
+  }
+
+  function openReviewsComposer() {
+    if (!selectedBook) { toast('Escolha um livro antes de escrever uma resenha.'); return; }
+    const current = selectedBookEntries('resenha')[0];
+    const parsed = parseReviewEntry(current?.text || '');
+    $('#reviewsBodyInput').value = parsed.body;
+    $('#reviewsHighlightsInput').value = parsed.highlights.join('\n');
+    $('#reviewsComposerFeedback').textContent = '';
+    $('#reviewsComposer').hidden = false;
+    $('#reviewsEntryMenuPanel').hidden = true;
+    $('#reviewsBodyInput').focus({ preventScroll: true });
+    $('#reviewsComposer').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  $('#reviewsBackButton').addEventListener('click', () => {
+    $('#reviewsComposer').hidden = true;
+    if (reviewsPickerOpen && selectedBook) { reviewsPickerOpen = false; renderReviews(); return; }
+    if (reviewsReturnPage === 'detalhes-livro' && selectedBook) {
+      activeBookDetailTab = 'resenha';
+      openPage('detalhes-livro');
+    } else {
+      openPage(reviewsReturnPage || 'mais');
+    }
+  });
+  $('#reviewsChangeBook').addEventListener('click', () => {
+    reviewsPickerOpen = true;
+    $('#reviewsComposer').hidden = true;
+    renderReviews();
+    $('#resenhas .reviews-main-content')?.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('#reviewsBookCover').addEventListener('click', () => {
+    if (!Array.isArray(cloud.books) || cloud.books.length < 2) return;
+    reviewsPickerOpen = true;
+    $('#reviewsComposer').hidden = true;
+    renderReviews();
+    $('#resenhas .reviews-main-content')?.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('#reviewsBookPickerList').addEventListener('click', event => {
+    const button = event.target.closest('[data-review-book-id]');
+    if (!button) return;
+    selectedBook = cloud.books.find(book => String(book.id) === String(button.dataset.reviewBookId)) || null;
+    reviewsPickerOpen = !selectedBook;
+    renderReviews();
+    $('#resenhas .reviews-main-content')?.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('#reviewsNewButton').addEventListener('click', openReviewsComposer);
+  $('#reviewsComposerClose').addEventListener('click', () => { $('#reviewsComposer').hidden = true; });
+  $('#reviewsComposerCancel').addEventListener('click', () => { $('#reviewsComposer').hidden = true; });
+  $('#reviewsEntryMenu').addEventListener('click', () => {
+    const panel = $('#reviewsEntryMenuPanel');
+    panel.hidden = !panel.hidden;
+    $('#reviewsEntryMenu').setAttribute('aria-expanded', String(!panel.hidden));
+  });
+  $('#reviewsEditEntry').addEventListener('click', openReviewsComposer);
+  $('#reviewsDeleteEntry').addEventListener('click', async () => {
+    const review = selectedBookEntries('resenha')[0];
+    if (!review) return;
+    const button = $('#reviewsDeleteEntry');
+    button.disabled = true;
+    try {
+      await api('deleteBookEntry', { token: session.token, entryId: review.id });
+      cloud.bookEntries = cloud.bookEntries.filter(entry => String(entry.id) !== String(review.id));
+      renderBookDetailEntries();
+      renderReviews();
+      toast('Resenha removida.');
+    } catch (error) { toast(error.message || 'Não foi possível remover a resenha.'); }
+    finally { button.disabled = false; }
+  });
+  $('#reviewsComposer').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!selectedBook || !session?.token) { $('#reviewsComposerFeedback').textContent = 'Entre na sua conta e escolha um livro para continuar.'; return; }
+    const body = $('#reviewsBodyInput').value.trim();
+    const highlights = $('#reviewsHighlightsInput').value.split(/\r?\n/).map(line => line.replace(/^\s*(?:[•✓-]|\d+[.)])\s*/, '').trim()).filter(Boolean);
+    if (!body) { $('#reviewsComposerFeedback').textContent = 'Escreva sua resenha antes de guardar.'; return; }
+    const serializedReview = serializeReviewEntry(body, highlights);
+    if (serializedReview.length > 20000) { $('#reviewsComposerFeedback').textContent = 'A resenha e os destaques ultrapassam o limite de 20.000 caracteres. Reduza um pouco o texto.'; return; }
+    const button = $('#reviewsComposerSave');
+    button.disabled = true;
+    try {
+      await saveCurrentBookEntry('resenha', serializedReview);
+      $('#reviewsComposer').hidden = true;
+      renderReviews();
+      toast('Resenha guardada na sua biblioteca.');
+    } catch (error) {
+      $('#reviewsComposerFeedback').textContent = error.message || 'Não foi possível guardar a resenha.';
+    } finally { button.disabled = false; }
+  });
 
   // Planejamento de Leituras — plano, metas, cronograma e progresso por perfil.
   function emptyReadingPlan() {

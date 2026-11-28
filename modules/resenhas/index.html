@@ -1,0 +1,82 @@
+<!-- Versos & Narrativas | Módulo: Resenhas do Livro | V88 -->
+<section id="resenhas" class="page reviews-module-page" aria-label="Resenhas do Livro">
+  <header class="reviews-module-header" aria-label="Resenhas do Livro">
+    <span class="shelf-header-lamp shelf-header-lamp-left" aria-hidden="true"></span>
+    <span class="shelf-header-lamp shelf-header-lamp-right" aria-hidden="true"></span>
+    <img class="shelf-module-home-emblem" src="./assets/brand/verso-prosa-home-emblem.png" alt="" aria-hidden="true">
+    <h1>Resenhas do Livro</h1>
+    <span class="reviews-module-divider" aria-hidden="true"></span>
+  </header>
+
+  <main class="reviews-main-content">
+    <div class="reviews-toolbar">
+      <button type="button" id="reviewsBackButton" class="reviews-back-button" aria-label="Voltar" title="Voltar">‹</button>
+      <span class="reviews-toolbar-caption">SEU CADERNO DE LEITURA</span>
+      <button type="button" id="reviewsChangeBook" class="reviews-change-book" hidden aria-label="Trocar livro" title="Trocar livro">▤</button>
+    </div>
+
+    <section id="reviewsBookPicker" class="reviews-book-picker" hidden>
+      <div class="reviews-picker-heading"><span aria-hidden="true">▤</span><div><h2>Escolha um livro</h2><p>Selecione um exemplar da sua estante para consultar ou escrever uma resenha.</p></div></div>
+      <div id="reviewsBookPickerList" class="reviews-book-picker-grid" aria-live="polite"></div>
+    </section>
+
+    <section id="reviewsBookPanel" class="reviews-book-panel" hidden>
+      <section class="reviews-book-hero" aria-label="Livro selecionado">
+        <button type="button" id="reviewsBookCover" class="reviews-book-cover" aria-label="Trocar livro" title="Toque na capa para escolher outro livro"><span>V&amp;N</span></button>
+        <div class="reviews-book-summary">
+          <h2 id="reviewsBookTitle">Título do livro</h2>
+          <p id="reviewsBookAuthor">Autor</p>
+          <span id="reviewsBookStatus" class="reviews-book-status">QUERO LER</span>
+          <div id="reviewsBookRating" class="reviews-book-rating" aria-label="Avaliação do livro"></div>
+        </div>
+      </section>
+
+      <article id="reviewsSavedCard" class="reviews-saved-card" aria-label="Minha resenha" hidden>
+        <header class="reviews-saved-heading">
+          <span class="reviews-card-book-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 12v29M24 12C18 7 10 7 3 9v29c8-2 15-1 21 3m0-29c6-5 14-5 21-3v29c-8-2-15-1-21 3"/><path d="M8 16c5-1 9 0 12 2m20-2c-5-1-9 0-12 2"/></svg></span>
+          <h3>Minha Resenha</h3>
+          <time id="reviewsSavedDate">—</time>
+          <div class="reviews-entry-actions">
+            <button type="button" id="reviewsEntryMenu" aria-label="Opções da resenha" aria-expanded="false">⋮</button>
+            <div id="reviewsEntryMenuPanel" class="reviews-entry-menu-panel" hidden>
+              <button type="button" id="reviewsEditEntry">Editar</button>
+              <button type="button" id="reviewsDeleteEntry">Excluir</button>
+            </div>
+          </div>
+        </header>
+        <div class="reviews-saved-body" id="reviewsSavedBody"></div>
+      </article>
+
+      <section class="reviews-empty-card" id="reviewsEmptyCard" hidden>
+        <span class="reviews-empty-feather" aria-hidden="true">✎</span>
+        <h3>Sua leitura merece uma resenha.</h3>
+        <p>Registre sua experiência, as ideias que permaneceram e o que esta obra despertou em você.</p>
+      </section>
+
+      <section class="reviews-highlights-section" aria-labelledby="reviewsHighlightsTitle">
+        <h3 id="reviewsHighlightsTitle"><span aria-hidden="true">✒</span> Destaques da Leitura</h3>
+        <ul id="reviewsHighlightsList" class="reviews-highlights-list"></ul>
+      </section>
+
+      <button type="button" id="reviewsNewButton" class="reviews-new-button"><span aria-hidden="true">✒</span><span>Nova Resenha</span></button>
+
+      <form id="reviewsComposer" class="reviews-composer" hidden>
+        <div class="reviews-composer-heading"><div><small>SEU OLHAR SOBRE A OBRA</small><h3>Escrever resenha</h3></div><button type="button" id="reviewsComposerClose" aria-label="Fechar formulário">×</button></div>
+        <label for="reviewsBodyInput">Minha resenha</label>
+        <textarea id="reviewsBodyInput" rows="8" maxlength="20000" placeholder="Conte o que a obra despertou em você, os temas que mais chamaram sua atenção e sua avaliação pessoal..." required></textarea>
+        <label for="reviewsHighlightsInput">Destaques da leitura <span>(um por linha, opcional)</span></label>
+        <textarea id="reviewsHighlightsInput" rows="4" maxlength="4000" placeholder="A complexidade dos personagens...&#10;O conflito entre razão e espiritualidade..."></textarea>
+        <div class="reviews-composer-actions"><button type="button" id="reviewsComposerCancel" class="reviews-cancel-button">Cancelar</button><button type="submit" id="reviewsComposerSave" class="reviews-save-button">Guardar Resenha</button></div>
+        <p id="reviewsComposerFeedback" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <nav class="mock-bottom-nav reviews-bottom-nav" aria-label="Navegação principal">
+    <button data-page="inicio"><img class="home-nav-icon" src="./assets/icons/home-classic/3d-home-arch.png" alt="" aria-hidden="true"><span>Início</span></button>
+    <button data-page="estante"><img class="home-nav-icon" src="./assets/icons/home-classic/3d-bookshelf.png" alt="" aria-hidden="true"><span>Estante</span></button>
+    <button class="mock-add-main" data-page="adicionar" aria-label="Adicionar livro"><img class="home-nav-plus-icon" src="./assets/icons/home-classic/3d-plus-medallion.png" alt="" aria-hidden="true"></button>
+    <button data-page="descobrir"><img class="home-nav-icon" src="./assets/icons/home-classic/3d-magnifier.png" alt="" aria-hidden="true"><span>Descobrir</span></button>
+    <button data-page="mais"><img class="home-nav-icon" src="./assets/icons/home-classic/3d-sliders.png" alt="" aria-hidden="true"><span>Config</span></button>
+  </nav>
+</section>
