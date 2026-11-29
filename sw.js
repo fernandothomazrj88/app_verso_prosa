@@ -1,4 +1,4 @@
-const CACHE_NAME = 'versos-narrativas-v88';
+const CACHE_NAME = 'versos-narrativas-v89';
 const APP_FILES = [
   './',
   './index.html',
@@ -57,13 +57,14 @@ const APP_FILES = [
   './assets/scenes/login-library-bg-v5.webp',
   './assets/login-emblem-gold-v5.png',
   './assets/scenes/login-bottom-approved-v6.webp',
-  './style.css?v=home-v88',
+  './style.css?v=home-v89',
   './modules/anotacoes/anotacoes.css?v=87',
   './modules/resenhas/resenhas.css?v=88',
+  './modules/modulos/modulos.css?v=89',
   './modules/anotacoes/index.html',
   './modules/resenhas/index.html',
-  './app.js?v=modular-v88',
-  './modules/module-loader.js?v=modular-v88',
+  './app.js?v=modular-v89',
+  './modules/module-loader.js?v=modular-v89',
   './modules/descobrir/descobrir.css?v=81',
   './modules/estante/estante.css?v=81',
   './modules/adicionar-livro/adicionar-livro.css?v=81',
@@ -80,7 +81,7 @@ const APP_FILES = [
   './modules/mais/index.html',
   './modules/detalhes-livro/index.html',
   './modules/modulos/index.html',
-  './modules/configuracoes/configuracoes.css?v=84'
+  './modules/configuracoes/configuracoes.css?v=89'
 ];
 
 self.addEventListener('install', event => {

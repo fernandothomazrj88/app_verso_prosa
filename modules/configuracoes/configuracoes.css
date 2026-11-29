@@ -99,8 +99,8 @@
   gap:7px !important; padding:10px 5px 12px !important;
   border:2px solid #e8b82b !important; border-radius:20px !important;
   color:#fff4dc !important;
-  background:radial-gradient(ellipse at 50% 0%,rgba(137,63,18,.38),transparent 58%),
-    linear-gradient(145deg,rgba(54,25,11,.97),rgba(15,6,3,.99)) !important;
+  background:radial-gradient(ellipse at 50% 0%,rgba(188,34,53,.32),transparent 60%),
+    linear-gradient(145deg,#651020 0%,#4b0b18 54%,#26060e 100%) !important;
   box-shadow:0 0 0 1px rgba(255,216,51,.32),0 0 8px rgba(255,184,28,.34),
     0 6px 15px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,237,164,.16) !important;
   text-align:center !important; font:500 clamp(10px,2.75vw,14px)/1.13 'Lora',Georgia,serif !important;
@@ -119,14 +119,14 @@
 }
 #mais .config-tile-icon.config-aa { font:500 clamp(27px,7vw,36px)/1 Georgia,serif !important; }
 #mais .config-tile > span:last-of-type { display:flex !important; min-height:29px !important; align-items:center !important; justify-content:center !important; }
-#mais .config-tile.is-upcoming { border-style:solid !important; border-color:#dba92a !important; opacity:.94 !important; }
+#mais .config-tile.is-upcoming { border-style:solid !important; border-color:#dba92a !important; opacity:.96 !important; background:radial-gradient(ellipse at 50% 0%,rgba(170,30,48,.22),transparent 60%),linear-gradient(145deg,#53101d 0%,#390a14 56%,#1d050b 100%) !important; }
 #mais .config-soon {
   position:absolute !important; right:5px !important; top:5px !important; padding:2px 5px !important;
   border:1px solid rgba(232,190,86,.55) !important; border-radius:10px !important;
   color:#f0d28b !important; background:rgba(16,7,3,.88) !important;
   font:8px Arial,sans-serif !important;
 }
-#mais .config-logout-tile { border-color:#d99d2c !important; background:linear-gradient(145deg,#4c100f,#160604) !important; }
+#mais .config-logout-tile { border-color:#e5b431 !important; background:linear-gradient(145deg,#8b1023 0%,#5d0b1b 55%,#2b050d 100%) !important; }
 
 /* O acesso a Módulos é uma ação destacada, mas segue a mesma paleta e acabamento. */
 #mais .config-modules-entry { margin:10px 0 20px !important; }

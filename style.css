@@ -7867,3 +7867,15 @@ img { max-width: 100%; }
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+
+/* V89 — Home: atalhos completos para Estante, Adicionar, Anotações/Citações, Planejamento, Resenhas e Descobrir. */
+#inicio .mock-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+#inicio .mock-shortcut { min-width:0 !important; }
+@media(max-width:600px) {
+  #inicio.home-mockup.page.active { height:100svh !important; min-height:100svh !important; max-height:100svh !important; overflow:hidden !important; }
+  #inicio .mock-home-body { flex:1 1 auto !important; min-height:0 !important; justify-content:flex-start !important; gap:clamp(7px,1.3svh,12px) !important; overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior:contain !important; -webkit-overflow-scrolling:touch !important; touch-action:pan-y !important; padding-bottom:18px !important; }
+  #inicio .mock-shortcuts { flex:0 0 auto !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
+  #inicio .mock-shortcut { height:clamp(62px,8.1svh,76px) !important; min-height:clamp(62px,8.1svh,76px) !important; padding:4px 6px !important; gap:clamp(4px,1.5vw,8px) !important; }
+  #inicio .mock-shortcut span { font-size:clamp(10px,3.3vw,15px) !important; line-height:1.04 !important; }
+}

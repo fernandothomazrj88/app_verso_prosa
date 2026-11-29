@@ -33,7 +33,7 @@
       target.insertAdjacentHTML('beforeend', item.markup);
     }
 
-    document.documentElement.dataset.vpModules = registry.version || '49';
+    document.documentElement.dataset.vpModules = registry.version || '89';
     window.dispatchEvent(new CustomEvent('vp:modules-mounted', {
       detail: { modules: registry.modules.map(module => module.id) }
     }));
