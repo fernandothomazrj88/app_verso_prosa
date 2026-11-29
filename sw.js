@@ -1,4 +1,4 @@
-const CACHE_NAME = 'versos-narrativas-v89';
+const CACHE_NAME = 'versos-narrativas-v91';
 const APP_FILES = [
   './',
   './index.html',
@@ -60,11 +60,12 @@ const APP_FILES = [
   './style.css?v=home-v89',
   './modules/anotacoes/anotacoes.css?v=87',
   './modules/resenhas/resenhas.css?v=88',
+  './modules/atelie/atelie.css?v=91',
   './modules/modulos/modulos.css?v=89',
   './modules/anotacoes/index.html',
   './modules/resenhas/index.html',
-  './app.js?v=modular-v89',
-  './modules/module-loader.js?v=modular-v89',
+  './app.js?v=modular-v91',
+  './modules/module-loader.js?v=modular-v91',
   './modules/descobrir/descobrir.css?v=81',
   './modules/estante/estante.css?v=81',
   './modules/adicionar-livro/adicionar-livro.css?v=81',
