@@ -1,0 +1,107 @@
+/* V93 — estrutura compartilhada de tela cheia para os módulos com sobra inferior.
+   Cabeçalho e dock ficam presos ao viewport; somente o conteúdo central rola. */
+@media (max-width: 680px) {
+  body:has(#estante.active),
+  body:has(#adicionar.active),
+  body:has(#calendario.active),
+  body:has(#perfil.active),
+  body:has(#mais.active) {
+    height: 100svh !important;
+    min-height: 100svh !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+
+  #app.app-shell:has(#estante.active),
+  #app.app-shell:has(#adicionar.active),
+  #app.app-shell:has(#calendario.active),
+  #app.app-shell:has(#perfil.active),
+  #app.app-shell:has(#mais.active) {
+    height: 100svh !important;
+    min-height: 100svh !important;
+    max-height: 100svh !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #app:has(#estante.active) .workspace,
+  #app:has(#adicionar.active) .workspace,
+  #app:has(#calendario.active) .workspace,
+  #app:has(#perfil.active) .workspace,
+  #app:has(#mais.active) .workspace,
+  #app:has(#estante.active) .workspace > main,
+  #app:has(#adicionar.active) .workspace > main,
+  #app:has(#calendario.active) .workspace > main,
+  #app:has(#perfil.active) .workspace > main,
+  #app:has(#mais.active) .workspace > main {
+    width: 100% !important;
+    height: 100svh !important;
+    min-height: 0 !important;
+    max-height: 100svh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #estante.shelf-page.active,
+  #adicionar.add-book-page.active,
+  #calendario.planning-page.active,
+  #perfil.profile-module-page.active,
+  #mais.config-page.active {
+    position: fixed !important;
+    inset: 0 auto 0 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 80 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: min(100%, 520px) !important;
+    height: 100svh !important;
+    min-height: 0 !important;
+    max-height: 100svh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #estante .shelf-main-content,
+  #adicionar .add-book-content,
+  #calendario .planning-main-content,
+  #perfil .profile-main-content,
+  #mais .config-main-content {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    scrollbar-width: none !important;
+    padding-bottom: 20px !important;
+  }
+
+  #estante .shelf-main-content::-webkit-scrollbar,
+  #adicionar .add-book-content::-webkit-scrollbar,
+  #calendario .planning-main-content::-webkit-scrollbar,
+  #perfil .profile-main-content::-webkit-scrollbar,
+  #mais .config-main-content::-webkit-scrollbar { display: none !important; }
+
+  #estante .mock-bottom-nav,
+  #adicionar .add-bottom-nav,
+  #calendario .planning-bottom-nav,
+  #perfil .profile-bottom-nav,
+  #mais .mock-bottom-nav {
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    z-index: 30 !important;
+    flex: 0 0 clamp(60px, 12.8vw, 70px) !important;
+    height: clamp(60px, 12.8vw, 70px) !important;
+    min-height: clamp(60px, 12.8vw, 70px) !important;
+    width: 100% !important;
+    margin: 0 !important;
+    bottom: auto !important;
+  }
+
+  #mais .config-main-content { padding-bottom: 20px !important; }
+}
