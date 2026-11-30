@@ -216,3 +216,16 @@
     z-index: 300 !important;
   }
 }
+
+
+/* V95 — Perfil: espaço de rolagem suficiente para revelar integralmente Sobre Mim
+   acima do menu fixo. Mantém o dock no lugar e não afeta os outros módulos. */
+@media (max-width: 900px) {
+  #perfil .profile-main-content {
+    padding-bottom: calc(190px + env(safe-area-inset-bottom)) !important;
+    scroll-padding-bottom: calc(190px + env(safe-area-inset-bottom)) !important;
+  }
+  #perfil .profile-about-card {
+    scroll-margin-bottom: 30px !important;
+  }
+}

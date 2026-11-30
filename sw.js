@@ -1,4 +1,4 @@
-const CACHE_NAME = 'versos-narrativas-v94';
+const CACHE_NAME = 'versos-narrativas-v95';
 const APP_FILES = [
   './',
   './index.html',
