@@ -1,4 +1,4 @@
-const CACHE_NAME = 'versos-narrativas-v93';
+const CACHE_NAME = 'versos-narrativas-v94';
 const APP_FILES = [
   './',
   './index.html',
@@ -79,13 +79,13 @@ const APP_FILES = [
   './modules/descobrir/index.html',
   './modules/atelie/index.html',
   './modules/perfil/index.html',
-  './modules/perfil/perfil.css?v=93',
-  './modules/shared-shell.css?v=93',
+  './modules/perfil/perfil.css?v=94',
+  './modules/shared-shell.css?v=94',
   './modules/planejamento/index.html',
   './modules/mais/index.html',
   './modules/detalhes-livro/index.html',
   './modules/modulos/index.html',
-  './modules/configuracoes/configuracoes.css?v=89'
+  './modules/configuracoes/configuracoes.css?v=94'
 ];
 
 self.addEventListener('install', event => {

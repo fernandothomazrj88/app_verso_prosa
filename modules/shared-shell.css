@@ -105,3 +105,114 @@
 
   #mais .config-main-content { padding-bottom: 20px !important; }
 }
+
+
+/* V94 — Correção final: dock sempre visível no Perfil e último cartão acessível em Config.
+   Não altera os módulos que já têm rolagem aprovada (Descobrir, Resenhas, Anotações). */
+@media (max-width: 900px) {
+  /* Perfil: separar a rolagem do conteúdo do dock, prendendo o dock ao viewport. */
+  body:has(#perfil.active),
+  #app.app-shell:has(#perfil.active),
+  #app:has(#perfil.active) .workspace,
+  #app:has(#perfil.active) .workspace > main {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  #perfil.profile-module-page.active {
+    position: fixed !important;
+    inset: 0 auto 0 50% !important;
+    transform: translateX(-50%) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: min(100%, 520px) !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  #perfil .profile-main-content {
+    flex: 1 1 0% !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    touch-action: pan-y !important;
+    padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+    scroll-padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+  }
+  #perfil .profile-bottom-nav {
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: 0 !important;
+    top: auto !important;
+    transform: translateX(-50%) !important;
+    display: grid !important;
+    flex: none !important;
+    width: min(100%, 520px) !important;
+    height: calc(clamp(60px, 12.8vw, 70px) + env(safe-area-inset-bottom)) !important;
+    min-height: calc(clamp(60px, 12.8vw, 70px) + env(safe-area-inset-bottom)) !important;
+    margin: 0 !important;
+    padding-bottom: max(2px, env(safe-area-inset-bottom)) !important;
+    z-index: 300 !important;
+  }
+
+  /* Config: manter o menu fixo e permitir rolar até o fim do cartão Módulos. */
+  body:has(#mais.active),
+  #app.app-shell:has(#mais.active),
+  #app:has(#mais.active) .workspace,
+  #app:has(#mais.active) .workspace > main {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  #mais.config-page.active {
+    position: fixed !important;
+    inset: 0 auto 0 50% !important;
+    transform: translateX(-50%) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: min(100%, 520px) !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  #mais .config-main-content {
+    flex: 1 1 0% !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    touch-action: pan-y !important;
+    padding-bottom: calc(132px + env(safe-area-inset-bottom)) !important;
+    scroll-padding-bottom: calc(132px + env(safe-area-inset-bottom)) !important;
+  }
+  #mais .mock-bottom-nav {
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 0 !important;
+    transform: translateX(-50%) !important;
+    width: min(100%, 520px) !important;
+    z-index: 300 !important;
+  }
+}
