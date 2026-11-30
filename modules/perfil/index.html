@@ -1,0 +1,99 @@
+<!-- Versos & Narrativas | Módulo: Meu Perfil | V92 -->
+<section id="perfil" class="page profile-module-page" aria-label="Meu Perfil">
+  <header class="shelf-module-header profile-module-header" aria-label="Meu Perfil">
+    <span class="shelf-header-lamp shelf-header-lamp-left" aria-hidden="true"></span>
+    <span class="shelf-header-lamp shelf-header-lamp-right" aria-hidden="true"></span>
+    <img class="shelf-module-home-emblem" src="./assets/brand/verso-prosa-home-emblem.png" alt="" aria-hidden="true">
+    <h1>Meu Perfil</h1>
+    <span class="shelf-module-divider" aria-hidden="true"></span>
+  </header>
+
+  <main class="profile-main-content">
+    <div class="profile-toolbar">
+      <button type="button" class="profile-back-button" data-page="mais" aria-label="Voltar para Configurações" title="Voltar">‹</button>
+      <span class="profile-toolbar-spacer"></span>
+      <button type="button" class="profile-edit-button" id="profileEditButton"><span aria-hidden="true">✎</span> Editar Perfil</button>
+    </div>
+
+    <section class="profile-hero" aria-label="Apresentação do leitor">
+      <div class="profile-portrait-wrap">
+        <img id="myProfilePortrait" src="./assets/profiles/leticia-approved-portrait.webp" alt="Retrato do perfil" loading="eager">
+      </div>
+      <div class="profile-hero-copy">
+        <h2 id="myProfileDisplayName">Leitor</h2>
+        <p id="myProfileSubtitle" class="profile-subtitle">Membro da biblioteca</p>
+        <span class="profile-small-divider" aria-hidden="true"></span>
+        <blockquote id="myProfileQuote">“Ler é ter um encontro sempre novo com a verdade, a beleza e o humano.”</blockquote>
+      </div>
+    </section>
+
+    <section class="profile-stat-grid" aria-label="Resumo da biblioteca">
+      <article class="profile-stat-card"><span class="profile-stat-icon" aria-hidden="true">▤</span><strong id="profileBooksRead">0</strong><span>Livros Lidos</span></article>
+      <article class="profile-stat-card"><span class="profile-stat-icon" aria-hidden="true">◫</span><strong id="profileBooksReading">0</strong><span>Lendo</span></article>
+      <article class="profile-stat-card"><span class="profile-stat-icon" aria-hidden="true">▮</span><strong id="profileBooksWant">0</strong><span>Quero Ler</span></article>
+      <article class="profile-stat-card"><span class="profile-stat-icon" aria-hidden="true">▤</span><strong id="profileRecordsCount">0</strong><span>Registros</span></article>
+    </section>
+
+    <section class="profile-section" aria-labelledby="profileProgressTitle">
+      <h3 id="profileProgressTitle"><span aria-hidden="true">▥</span> Meu Progresso de Leitura</h3>
+      <button type="button" class="profile-progress-card" data-page="calendario">
+        <span class="profile-progress-icon" aria-hidden="true">▦</span>
+        <span class="profile-progress-copy"><b id="profileGoalTitle">Minha jornada de leitura</b><small id="profileGoalCount">Defina suas metas e acompanhe seu ritmo.</small><span class="profile-progress-track"><i id="profileGoalBar"></i></span></span>
+        <strong id="profileGoalPercent">—</strong><span class="profile-progress-arrow" aria-hidden="true">›</span>
+      </button>
+    </section>
+
+    <section class="profile-section" aria-labelledby="profileAchievementsTitle">
+      <div class="profile-section-heading">
+        <h3 id="profileAchievementsTitle"><span aria-hidden="true">♜</span> Minhas Conquistas</h3>
+        <button type="button" class="profile-see-all" id="profileAchievementsButton">Ver todas <span aria-hidden="true">›</span></button>
+      </div>
+      <div class="profile-achievements" id="profileAchievements" aria-live="polite"></div>
+    </section>
+
+    <section class="profile-section" aria-labelledby="profileAboutTitle">
+      <h3 id="profileAboutTitle"><span aria-hidden="true">♟</span> Sobre Mim</h3>
+      <article class="profile-about-card">
+        <span class="profile-about-icon" aria-hidden="true">▤</span>
+        <p id="myProfileAbout">Conte um pouco sobre sua jornada literária, seus autores favoritos e o que a leitura representa para você.</p>
+        <button type="button" class="profile-inline-edit" data-profile-edit aria-label="Editar sobre mim" title="Editar sobre mim">✎</button>
+      </article>
+    </section>
+
+    <section class="profile-section profile-interests-section" aria-labelledby="profileInterestsTitle">
+      <div class="profile-section-heading">
+        <h3 id="profileInterestsTitle"><span aria-hidden="true">◆</span> Meus Interesses</h3>
+        <button type="button" class="profile-interest-edit" data-profile-edit>Editar</button>
+      </div>
+      <div class="profile-interest-tags" id="myProfileInterests"></div>
+      <p class="profile-interest-hint" id="profileInterestHint" hidden>Adicione seus temas favoritos para personalizar seu perfil e suas recomendações.</p>
+    </section>
+  </main>
+
+  <nav class="mock-bottom-nav profile-bottom-nav" aria-label="Navegação principal">
+    <button data-page="inicio"><img class="home-nav-icon" src="./assets/icons/home-classic/3d-home-arch.png" alt="" aria-hidden="true"><span>Início</span></button>
+    <button data-page="estante"><img class="home-nav-icon" src="./assets/icons/home-classic/3d-bookshelf.png" alt="" aria-hidden="true"><span>Estante</span></button>
+    <button class="mock-add-main" data-page="adicionar" aria-label="Adicionar livro"><img class="home-nav-plus-icon" src="./assets/icons/home-classic/3d-plus-medallion.png" alt="" aria-hidden="true"></button>
+    <button data-page="descobrir"><img class="home-nav-icon" src="./assets/icons/home-classic/3d-magnifier.png" alt="" aria-hidden="true"><span>Descobrir</span></button>
+    <button class="active" data-page="mais"><img class="home-nav-icon" src="./assets/icons/home-classic/3d-sliders.png" alt="" aria-hidden="true"><span>Config</span></button>
+  </nav>
+
+  <dialog id="profileEditDialog" class="profile-edit-dialog">
+    <form id="profileEditForm">
+      <header class="profile-dialog-heading"><div><small>SUA IDENTIDADE LITERÁRIA</small><h2>Editar Perfil</h2></div><button type="button" id="profileEditClose" aria-label="Fechar">×</button></header>
+      <label>Nome exibido<input id="profileEditName" type="text" maxlength="60" placeholder="Como deseja aparecer no perfil?"></label>
+      <label>Descrição curta<input id="profileEditSubtitle" type="text" maxlength="100" placeholder="Leitora • Estudante • Resenhista"></label>
+      <label>Frase do perfil<input id="profileEditQuote" type="text" maxlength="220" placeholder="Uma frase que represente sua jornada literária."></label>
+      <label>Sobre mim<textarea id="profileEditAbout" rows="4" maxlength="700" placeholder="Conte um pouco sobre sua relação com os livros..."></textarea></label>
+      <label>Meus interesses <small>(um por linha, até 12 temas)</small><textarea id="profileEditInterests" rows="4" maxlength="600" placeholder="Literatura Russa&#10;Clássicos&#10;Filosofia"></textarea></label>
+      <p id="profileEditFeedback" class="profile-edit-feedback" role="status" aria-live="polite"></p>
+      <footer class="profile-dialog-actions"><button type="button" id="profileEditCancel" class="profile-dialog-cancel">Cancelar</button><button type="submit" id="profileEditSave" class="profile-dialog-save">Salvar Perfil</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="profileAchievementsDialog" class="profile-edit-dialog profile-achievements-dialog">
+    <div class="profile-dialog-heading"><div><small>SUA JORNADA LITERÁRIA</small><h2>Conquistas</h2></div><button type="button" id="profileAchievementsClose" aria-label="Fechar">×</button></div>
+    <div id="profileAllAchievements" class="profile-all-achievements"></div>
+    <button type="button" id="profileAchievementsDone" class="profile-dialog-save">Fechar</button>
+  </dialog>
+</section>

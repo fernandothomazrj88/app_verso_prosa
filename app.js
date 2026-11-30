@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const LEGACY_SESSION_KEY = 'vp_auth_session';
 
   let session = null;
-  let cloud = { books: [], notes: [], goal: null, readingPlan: null, bookDetails: [], bookEntries: [] };
+  let cloud = { books: [], notes: [], goal: null, readingPlan: null, bookDetails: [], bookEntries: [], userProfile: null };
   let filter = 'todos';
   let selectedBook = null;
   let detailsReturnPage = 'estante';
@@ -273,7 +273,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       page.classList.toggle('active', active);
       page.setAttribute('aria-hidden', active ? 'false' : 'true');
     });
-    const navPage = id === 'detalhes-livro' ? detailsReturnPage : (id === 'anotacoes' ? annotationsReturnPage : (id === 'resenhas' ? (reviewsReturnPage === 'detalhes-livro' ? detailsReturnPage : reviewsReturnPage) : (id === 'modulos' ? 'mais' : id)));
+    const navPage = id === 'detalhes-livro' ? detailsReturnPage : (id === 'anotacoes' ? annotationsReturnPage : (id === 'resenhas' ? (reviewsReturnPage === 'detalhes-livro' ? detailsReturnPage : reviewsReturnPage) : (['modulos','perfil'].includes(id) ? 'mais' : id)));
     $$('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.page === navPage));
     $$('.mock-bottom-nav button[data-page]').forEach(button => button.classList.toggle('active', button.dataset.page === navPage));
     document.body.dataset.vpPage = id;
@@ -294,6 +294,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (id === 'anotacoes') renderNotes();
     if (id === 'resenhas') renderReviews();
     if (id === 'calendario') renderGoal();
+    if (id === 'perfil') renderMyProfile();
     if (id === 'detalhes-livro') renderBookDetails(activeBookDetailTab);
     return true;
   }
@@ -324,7 +325,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       goal: data.goal || null,
       readingPlan: data.readingPlan || null,
       bookDetails: Array.isArray(data.bookDetails) ? data.bookDetails : [],
-      bookEntries: Array.isArray(data.bookEntries) ? data.bookEntries : []
+      bookEntries: Array.isArray(data.bookEntries) ? data.bookEntries : [],
+      userProfile: data.userProfile && typeof data.userProfile === 'object' ? data.userProfile : null
     };
   }
 
@@ -429,7 +431,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!identity) throw new Error('Use o e-mail cadastrado para Fernando ou Letícia.');
 
     // Limpa os dados em memória antes de iniciar outra autenticação.
-    cloud = { books: [], notes: [], goal: null, readingPlan: null, bookDetails: [], bookEntries: [] };
+    cloud = { books: [], notes: [], goal: null, readingPlan: null, bookDetails: [], bookEntries: [], userProfile: null };
     const result = await api('login', { email: identity.email, senha });
     if (!result.token || !result.user) throw new Error('O servidor não retornou uma sessão válida.');
 
@@ -458,7 +460,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       else toast('Bem-vindo(a), ' + identity.name + '. Sua biblioteca está aberta.');
     } catch (error) {
       saveSession(null);
-      cloud = { books: [], notes: [], goal: null, readingPlan: null, bookDetails: [], bookEntries: [] };
+      cloud = { books: [], notes: [], goal: null, readingPlan: null, bookDetails: [], bookEntries: [], userProfile: null };
       throw error;
     }
   }
@@ -493,7 +495,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       mensagemAposMigracao(migracao);
     } catch (error) {
       saveSession(null);
-      cloud = { books: [], notes: [], goal: null, readingPlan: null, bookDetails: [], bookEntries: [] };
+      cloud = { books: [], notes: [], goal: null, readingPlan: null, bookDetails: [], bookEntries: [], userProfile: null };
       document.body.classList.remove('auth-flow');
       app.classList.add('hidden');
       app.style.display = 'none';
@@ -508,7 +510,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function showWelcomeAfterExternalAccountChange() {
     session = null;
-    cloud = { books: [], notes: [], goal: null, readingPlan: null, bookDetails: [], bookEntries: [] };
+    cloud = { books: [], notes: [], goal: null, readingPlan: null, bookDetails: [], bookEntries: [], userProfile: null };
     app.classList.add('hidden');
     app.style.display = 'none';
     document.body.classList.remove('auth-flow');
@@ -530,7 +532,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function logout() {
     saveSession(null);
-    cloud = { books: [], notes: [], goal: null, readingPlan: null, bookDetails: [], bookEntries: [] };
+    cloud = { books: [], notes: [], goal: null, readingPlan: null, bookDetails: [], bookEntries: [], userProfile: null };
     app.classList.add('hidden');
     app.style.display = 'none';
     document.body.classList.remove('auth-flow');
@@ -723,7 +725,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
       else toast('Versos & Narrativas — uma biblioteca particular para duas jornadas de leitura.');
     } else if (action.dataset.settingsAction === 'account') {
-      toast('Esta é a conta ativa. Para alternar entre Fernando e Letícia, use “Trocar conta”.');
+      openPage('perfil');
     } else {
       toast('Este recurso está previsto para uma próxima etapa do aplicativo.');
     }
@@ -732,6 +734,161 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (event.target.closest('[data-config-close]')) {
       const dialog = $('#configAboutDialog');
       if (dialog && dialog.open) dialog.close();
+    }
+  });
+
+  // Meu Perfil — dados pessoais persistidos no backend e estatísticas calculadas do acervo.
+  function profileDefaultData() {
+    const isLeticia = String(session?.profile || '').toLowerCase() === 'leticia';
+    return {
+      displayName: isLeticia ? 'Senhora Letícia' : 'Senhor Fernando',
+      subtitle: isLeticia ? 'Leitora • Estudante • Resenhista' : 'Leitor • Membro da biblioteca',
+      quote: 'Ler é ter um encontro sempre novo com a verdade, a beleza e o humano.',
+      about: isLeticia ? 'Apaixonada por literatura, especialmente os clássicos russos, obras de formação cristã, filosofia e grandes romances. Este é meu espaço de leitura, estudo e reflexão.' : '',
+      interests: isLeticia ? ['Literatura Russa','Clássicos','Teologia','Filosofia','Romance','Desenvolvimento Pessoal','Literatura Cristã'] : []
+    };
+  }
+
+  function activeProfileData() {
+    const defaults = profileDefaultData();
+    const saved = cloud.userProfile && typeof cloud.userProfile === 'object' ? cloud.userProfile : {};
+    return {
+      displayName: String(saved.displayName || defaults.displayName),
+      subtitle: String(saved.subtitle || defaults.subtitle),
+      quote: String(saved.quote || defaults.quote),
+      about: String(saved.about ?? defaults.about),
+      interests: Array.isArray(saved.interests) ? saved.interests.map(v => String(v || '').trim()).filter(Boolean).slice(0,12) : defaults.interests
+    };
+  }
+
+  function profileStatusKey(status) {
+    const value = String(status || '').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (['lido','lidos','concluido','concluida','finalizado','finalizada'].includes(value)) return 'read';
+    if (['lendo','em leitura','em andamento','estou lendo'].includes(value)) return 'reading';
+    if (['quero ler','desejo ler','lista de leitura'].includes(value)) return 'want';
+    return 'other';
+  }
+
+  function profileStats() {
+    const books = Array.isArray(cloud.books) ? cloud.books : [];
+    const counts = { read: 0, reading: 0, want: 0, other: 0 };
+    books.forEach(book => { counts[profileStatusKey(book.status)]++; });
+    const records = (Array.isArray(cloud.bookEntries) ? cloud.bookEntries.length : 0) + (Array.isArray(cloud.notes) ? cloud.notes.length : 0);
+    return { ...counts, records, total: books.length };
+  }
+
+  function profilePlanProgress() {
+    const plan = cloud.readingPlan && typeof cloud.readingPlan === 'object' ? cloud.readingPlan : null;
+    const goalBooks = Math.max(0, Math.floor(Number(plan?.goalBooks || 0)));
+    if (!plan || !goalBooks) return { hasGoal: false, goalBooks: 0, read: 0, percent: 0, title: 'Minha jornada de leitura', label: 'Defina uma meta no Planejamento de Leituras.' };
+    const ids = Array.isArray(plan.bookIds) ? new Set(plan.bookIds.map(String)) : new Set();
+    const planBooks = cloud.books.filter(book => ids.has(String(book.id)));
+    const read = planBooks.filter(book => profileStatusKey(book.status) === 'read').length;
+    const percent = Math.min(100, Math.round((read / goalBooks) * 100));
+    const label = `${read} de ${goalBooks} ${goalBooks === 1 ? 'livro' : 'livros'} concluídos`;
+    return { hasGoal: true, goalBooks, read, percent, title: String(plan.title || 'Meu plano de leitura'), label };
+  }
+
+  function profileAchievementItems() {
+    const stats = profileStats();
+    const entries = Array.isArray(cloud.bookEntries) ? cloud.bookEntries : [];
+    const reviewCount = entries.filter(item => item.type === 'resenha').length;
+    const notebookCount = entries.filter(item => item.type === 'anotacao' || item.type === 'citacao').length + (Array.isArray(cloud.notes) ? cloud.notes.length : 0);
+    return [
+      { icon: '▤', title: 'Primeira leitura', description: 'Conclua seu primeiro livro.', earned: stats.read >= 1 },
+      { icon: '♜', title: '5 livros lidos', description: 'Chegue a cinco livros concluídos.', earned: stats.read >= 5 },
+      { icon: '▥', title: 'Leitura constante', description: 'Conclua dez livros.', earned: stats.read >= 10 },
+      { icon: '✒', title: 'Resenhista iniciante', description: 'Guarde sua primeira resenha.', earned: reviewCount >= 1 },
+      { icon: '❝', title: 'Caderno ativo', description: 'Registre sua primeira anotação ou citação.', earned: notebookCount >= 1 }
+    ];
+  }
+
+  function renderMyProfile() {
+    const target = $('#perfil');
+    if (!target) return;
+    const identity = profileForEmail(session?.email);
+    if (!identity) return;
+    const data = activeProfileData();
+    const stats = profileStats();
+    const progress = profilePlanProgress();
+    const achievements = profileAchievementItems();
+    const portrait = $('#myProfilePortrait');
+    if (portrait) {
+      portrait.src = identity.portrait.replace('?v=70', '?v=92');
+      portrait.alt = identity.portraitAlt || `Retrato de ${identity.name}`;
+    }
+    $('#myProfileDisplayName').textContent = data.displayName;
+    $('#myProfileSubtitle').textContent = data.subtitle;
+    $('#myProfileQuote').textContent = `“${data.quote}”`;
+    $('#myProfileAbout').textContent = data.about || 'Conte um pouco sobre sua jornada literária, seus autores favoritos e o que a leitura representa para você.';
+    $('#profileBooksRead').textContent = String(stats.read);
+    $('#profileBooksReading').textContent = String(stats.reading);
+    $('#profileBooksWant').textContent = String(stats.want);
+    $('#profileRecordsCount').textContent = String(stats.records);
+    $('#profileGoalTitle').textContent = progress.title;
+    $('#profileGoalCount').textContent = progress.label;
+    $('#profileGoalBar').style.width = `${progress.percent}%`;
+    $('#profileGoalPercent').textContent = progress.hasGoal ? `${progress.percent}%` : '›';
+    const tagTarget = $('#myProfileInterests');
+    tagTarget.innerHTML = '';
+    data.interests.forEach(interest => {
+      const tag = document.createElement('span');
+      tag.className = 'profile-interest-tag';
+      tag.textContent = interest;
+      tagTarget.append(tag);
+    });
+    $('#profileInterestHint').hidden = data.interests.length > 0;
+    const badgeTarget = $('#profileAchievements');
+    badgeTarget.innerHTML = achievements.map(item => `<article class="profile-achievement ${item.earned ? 'is-earned' : 'is-locked'}" title="${escapeHtml(item.description)}"><span class="profile-achievement-icon" aria-hidden="true">${item.icon}</span><b>${escapeHtml(item.title)}</b></article>`).join('');
+    const allTarget = $('#profileAllAchievements');
+    if (allTarget) allTarget.innerHTML = achievements.map(item => `<article class="profile-achievement ${item.earned ? 'is-earned' : 'is-locked'}"><span class="profile-achievement-icon" aria-hidden="true">${item.icon}</span><b>${escapeHtml(item.title)} — ${item.earned ? 'Conquistada' : 'Ainda não conquistada'}<br><small>${escapeHtml(item.description)}</small></b></article>`).join('');
+  }
+
+  function openProfileEditor() {
+    const data = activeProfileData();
+    $('#profileEditName').value = data.displayName;
+    $('#profileEditSubtitle').value = data.subtitle;
+    $('#profileEditQuote').value = data.quote;
+    $('#profileEditAbout').value = data.about;
+    $('#profileEditInterests').value = data.interests.join('\n');
+    $('#profileEditFeedback').textContent = '';
+    $('#profileEditDialog').showModal();
+  }
+
+  $('#profileEditButton').addEventListener('click', openProfileEditor);
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-profile-edit]')) openProfileEditor();
+    if (event.target.closest('#profileEditClose,#profileEditCancel')) $('#profileEditDialog').close();
+    if (event.target.closest('#profileAchievementsButton')) $('#profileAchievementsDialog').showModal();
+    if (event.target.closest('#profileAchievementsClose,#profileAchievementsDone')) $('#profileAchievementsDialog').close();
+  });
+
+  $('#profileEditForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!session?.token) { $('#profileEditFeedback').textContent = 'Entre novamente para salvar seu perfil.'; return; }
+    const interests = $('#profileEditInterests').value.split(/\r?\n|,/).map(value => value.trim()).filter(Boolean).slice(0,12);
+    const profile = {
+      displayName: $('#profileEditName').value.trim(),
+      subtitle: $('#profileEditSubtitle').value.trim(),
+      quote: $('#profileEditQuote').value.trim(),
+      about: $('#profileEditAbout').value.trim(),
+      interests
+    };
+    if (!profile.displayName) { $('#profileEditFeedback').textContent = 'Informe como seu nome deve aparecer no perfil.'; return; }
+    const button = $('#profileEditSave');
+    button.disabled = true;
+    button.textContent = 'Salvando…';
+    try {
+      const result = await api('saveUserProfile', { token: session.token, profile });
+      cloud.userProfile = result.profile || profile;
+      renderMyProfile();
+      $('#profileEditDialog').close();
+      toast('Perfil atualizado com sucesso.');
+    } catch (error) {
+      $('#profileEditFeedback').textContent = error.message || 'Não foi possível salvar seu perfil.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Salvar Perfil';
     }
   });
 

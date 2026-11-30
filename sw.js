@@ -1,4 +1,4 @@
-const CACHE_NAME = 'versos-narrativas-v91';
+const CACHE_NAME = 'versos-narrativas-v92';
 const APP_FILES = [
   './',
   './index.html',
@@ -78,6 +78,8 @@ const APP_FILES = [
   './modules/anotacoes/index.html',
   './modules/descobrir/index.html',
   './modules/atelie/index.html',
+  './modules/perfil/index.html',
+  './modules/perfil/perfil.css',
   './modules/planejamento/index.html',
   './modules/mais/index.html',
   './modules/detalhes-livro/index.html',

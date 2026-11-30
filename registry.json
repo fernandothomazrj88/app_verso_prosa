@@ -1,5 +1,5 @@
 {
-  "version": "89",
+  "version": "92",
   "modules": [
     {
       "id": "inicio",
@@ -55,6 +55,13 @@
       "folder": "planejamento",
       "title": "Planejamento de Leituras",
       "file": "./modules/planejamento/index.html",
+      "target": "moduleHost"
+    },
+    {
+      "id": "perfil",
+      "folder": "perfil",
+      "title": "Meu Perfil",
+      "file": "./modules/perfil/index.html",
       "target": "moduleHost"
     },
     {
