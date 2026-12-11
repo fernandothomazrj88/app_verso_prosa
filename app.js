@@ -2699,5 +2699,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     toast('O recurso “' + button.dataset.studio + '” será desenvolvido na próxima etapa do ateliê.');
   }));
 
-  restoreSession();
+  // Abertura animada: espera o carregamento mínimo da animação e a restauração
+  // da sessão. Depois revela a tela de entrada ou o app, conforme a sessão existente.
+  const startupSplash = $('#startupSplash');
+  const minimumSplashTime = new Promise(resolve => setTimeout(resolve, 3300));
+  Promise.allSettled([restoreSession(), minimumSplashTime]).then(() => {
+    if (!startupSplash) return;
+    startupSplash.classList.add('is-leaving');
+    window.setTimeout(() => {
+      startupSplash.hidden = true;
+      startupSplash.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('startup-loading');
+    }, 680);
+  });
 });

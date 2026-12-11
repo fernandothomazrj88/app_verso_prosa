@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=home-v93">
+<link rel="stylesheet" href="./style.css?v=splash-v96">
 <link rel="stylesheet" href="./modules/estante/estante.css?v=95">
 <link rel="stylesheet" href="./modules/adicionar-livro/adicionar-livro.css?v=81">
 <link rel="stylesheet" href="./modules/descobrir/descobrir.css?v=81">
@@ -47,6 +47,15 @@
   <symbol id="vp-quote" viewBox="0 0 24 24"><path d="M9 11H4a5 5 0 0 1 5-5v5Zm11 0h-5a5 5 0 0 1 5-5v5ZM4 11v7h5v-7m6 0v7h5v-7"/></symbol>
   <symbol id="vp-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
 </svg>
+<section id="startupSplash" class="startup-splash" aria-label="Preparando sua biblioteca" aria-live="polite">
+  <div class="startup-splash-art">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="./assets/scenes/versos-loading-book-poster-v96.png">
+      <img src="./assets/scenes/versos-loading-book-v96.gif" alt="Livro antigo aberto com suas páginas virando diante de uma biblioteca iluminada" fetchpriority="high" decoding="async">
+    </picture>
+  </div>
+  <p class="startup-splash-status">Preparando sua biblioteca...</p>
+</section>
 <section id="welcome" class="welcome-screen" aria-label="Entrada de Versos & Narrativas">
   <div class="welcome-art" aria-hidden="true">
     <picture>
@@ -157,7 +166,7 @@
 <div id="overlayModuleHost"></div>
 <div id="toast" class="toast" role="status"></div>
 <script src="./modules/module-loader.js?v=modular-v93"></script>
-<script src="./app.js?v=modular-v93"></script>
+<script src="./app.js?v=splash-v96"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));}</script>
 </body>
 </html>

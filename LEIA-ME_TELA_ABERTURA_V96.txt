@@ -1,0 +1,25 @@
+VERSOS & NARRATIVAS — TELA DE ABERTURA ANIMADA — V96
+
+O QUE FOI ADICIONADO
+- Tela de abertura antes da tela atual “Entrar na Biblioteca”.
+- Livro aberto com animação de páginas virando (GIF em loop).
+- Identidade visual Versos & Narrativas: biblioteca escura, dourado, livro e pena.
+- Indicador visual de carregamento integrado à animação e mensagem “Preparando sua biblioteca...”.
+- A abertura aguarda pelo menos 3,3 segundos e também aguarda a restauração da sessão.
+- Ao terminar, revela a tela de entrada existente; se houver sessão válida, respeita a restauração automática e abre o app.
+- Respeita a preferência de movimento reduzido usando um quadro estático.
+
+PUBLICAÇÃO
+1. Extraia o ZIP.
+2. Substitua a pasta app_verso_prosa-main no repositório GitHub Pages pelo conteúdo da nova pasta.
+3. Faça commit e aguarde a publicação.
+4. Feche e abra o aplicativo; se necessário, use Ctrl+Shift+R.
+
+NÃO É NECESSÁRIO
+- Alterar Google Apps Script.
+- Alterar planilha, credenciais, senhas ou usuários.
+
+ARQUIVOS PRINCIPAIS
+- assets/scenes/versos-loading-book-v96.gif
+- assets/scenes/versos-loading-book-poster-v96.png
+- index.html, style.css, app.js e sw.js atualizados para V96.
