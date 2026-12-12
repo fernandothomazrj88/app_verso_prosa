@@ -1,7 +1,8 @@
-const CACHE_NAME = 'versos-narrativas-v96';
+const CACHE_NAME = 'versos-narrativas-v101-mobile';
 const APP_FILES = [
   './',
   './index.html',
+  './assets/scenes/versos-splash-mobile-v101.webp',
   './assets/scenes/versos-loading-book-v96.gif',
   './assets/scenes/versos-loading-book-poster-v96.png',
   './assets/profiles/leticia-approved-portrait.webp?v=70',
@@ -59,14 +60,14 @@ const APP_FILES = [
   './assets/scenes/login-library-bg-v5.webp',
   './assets/login-emblem-gold-v5.png',
   './assets/scenes/login-bottom-approved-v6.webp',
-  './style.css?v=splash-v96',
+  './style.css?v=splash-v101-mobile',
   './modules/anotacoes/anotacoes.css?v=87',
   './modules/resenhas/resenhas.css?v=88',
   './modules/atelie/atelie.css?v=91',
   './modules/modulos/modulos.css?v=89',
   './modules/anotacoes/index.html',
   './modules/resenhas/index.html',
-  './app.js?v=splash-v96',
+  './app.js?v=splash-v101-mobile',
   './modules/module-loader.js?v=modular-v93',
   './modules/descobrir/descobrir.css?v=81',
   './modules/estante/estante.css?v=81',

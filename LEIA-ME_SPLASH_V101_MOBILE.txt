@@ -1,0 +1,28 @@
+VERSOS & NARRATIVAS — SPLASH MOBILE V101
+
+ESCOPO
+- Esta atualização altera somente a tela de carregamento em dispositivos móveis (até 699 px).
+- A composição mobile ocupa a tela inteira, em formato vertical 900 × 1950, sem cartão central, logotipo separado ou faixas vazias.
+- A identidade visual, o cenário de biblioteca, o livro, a pena e a mensagem fazem parte de uma composição única.
+- A barra é HTML e progride durante a restauração da sessão; completa quando a preparação inicial termina.
+- Há um movimento de virada de página em CSS; ele é desativado quando o dispositivo solicita movimento reduzido.
+- A splash desktop permanece com a implementação anterior e não faz parte desta atualização.
+
+ARQUIVOS
+- index.html
+- style.css
+- app.js
+- sw.js
+- assets/scenes/versos-splash-mobile-v101.webp
+
+PUBLICAÇÃO
+1. Extraia o ZIP na raiz do repositório GitHub Pages.
+2. Mantenha a estrutura de pastas e substitua os arquivos existentes quando solicitado.
+3. Faça commit e aguarde a publicação do GitHub Pages.
+4. No celular, feche o PWA/navegador por completo e abra novamente. Se necessário, limpe apenas o cache do site e reabra.
+
+IMPORTANTE
+- Atualização somente do frontend.
+- NÃO altere o Apps Script, a planilha, credenciais, usuários ou senhas.
+- A tela "Entrar na Biblioteca", o login e a restauração automática de sessão foram preservados.
+- A versão desktop não foi redesenhada nesta etapa.

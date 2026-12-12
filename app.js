@@ -2699,17 +2699,37 @@ document.addEventListener('DOMContentLoaded', async () => {
     toast('O recurso “' + button.dataset.studio + '” será desenvolvido na próxima etapa do ateliê.');
   }));
 
-  // Abertura animada: espera o carregamento mínimo da animação e a restauração
-  // da sessão. Depois revela a tela de entrada ou o app, conforme a sessão existente.
+  // Abertura V101 mobile: progresso visual durante a restauração real da sessão.
+  // O indicador avança até 92% enquanto o app prepara os dados e só completa quando ambas as etapas terminam.
   const startupSplash = $('#startupSplash');
+  const startupProgressTrack = $('#startupSplashProgressTrack');
+  const startupProgressFill = $('#startupSplashProgressFill');
+  const startupProgressValue = $('#startupSplashProgressValue');
+  let startupProgress = 8;
+  const setStartupProgress = value => {
+    startupProgress = Math.max(0, Math.min(100, Math.round(value)));
+    if (startupProgressFill) startupProgressFill.style.width = `calc(${startupProgress}% - 6px)`;
+    if (startupProgressValue) startupProgressValue.textContent = `${startupProgress}%`;
+    if (startupProgressTrack) startupProgressTrack.setAttribute('aria-valuenow', String(startupProgress));
+  };
+  setStartupProgress(startupProgress);
+  const startupProgressTimer = window.setInterval(() => {
+    if (startupProgress >= 92) return;
+    const step = startupProgress < 42 ? 5 : startupProgress < 72 ? 2 : 1;
+    setStartupProgress(Math.min(92, startupProgress + step));
+  }, 230);
   const minimumSplashTime = new Promise(resolve => setTimeout(resolve, 3300));
   Promise.allSettled([restoreSession(), minimumSplashTime]).then(() => {
-    if (!startupSplash) return;
-    startupSplash.classList.add('is-leaving');
+    window.clearInterval(startupProgressTimer);
+    setStartupProgress(100);
     window.setTimeout(() => {
-      startupSplash.hidden = true;
-      startupSplash.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('startup-loading');
-    }, 680);
+      if (!startupSplash) return;
+      startupSplash.classList.add('is-leaving');
+      window.setTimeout(() => {
+        startupSplash.hidden = true;
+        startupSplash.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('startup-loading');
+      }, 680);
+    }, 220);
   });
 });
