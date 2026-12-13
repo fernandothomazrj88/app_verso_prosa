@@ -2699,13 +2699,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     toast('O recurso “' + button.dataset.studio + '” será desenvolvido na próxima etapa do ateliê.');
   }));
 
-  // Abertura V101 mobile: progresso visual durante a restauração real da sessão.
-  // O indicador avança até 92% enquanto o app prepara os dados e só completa quando ambas as etapas terminam.
+  // Abertura V103 mobile: progresso visual durante a restauração real da sessão.
+  // O indicador começa em 10%, avança até 92% durante a preparação e só completa quando a sessão e o tempo mínimo terminam.
   const startupSplash = $('#startupSplash');
   const startupProgressTrack = $('#startupSplashProgressTrack');
   const startupProgressFill = $('#startupSplashProgressFill');
   const startupProgressValue = $('#startupSplashProgressValue');
-  let startupProgress = 8;
+  let startupProgress = 10;
   const setStartupProgress = value => {
     startupProgress = Math.max(0, Math.min(100, Math.round(value)));
     if (startupProgressFill) startupProgressFill.style.width = `calc(${startupProgress}% - 6px)`;

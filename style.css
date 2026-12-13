@@ -7922,57 +7922,59 @@ img { max-width: 100%; }
 }
 
 
-/* V102 MOBILE: cabeçalho incorporado à arte final; removida a folha artificial sobreposta. */
+/* V103 MOBILE — arte aprovada em tela inteira; barra dinâmica alinhada ao arquivo original. */
 .startup-splash-progress{display:none}
 .startup-splash-page-turn{display:none!important}
 @media(max-width:699px){
   .startup-splash{
-    inset:0;width:100%;height:100vh;height:100dvh;min-height:100svh;
-    display:block;overflow:hidden;background:#160704;
-    padding:0;margin:0;border:0;
+    position:fixed;inset:0;width:100%;height:100vh;height:100dvh;min-height:100svh;
+    display:block;overflow:hidden;background:#160704;padding:0;margin:0;border:0;
   }
   .startup-splash::before{display:none}
+  /* O palco mantém a proporção intrínseca da arte (941 × 1672) e é recortado
+     somente nas laterais quando necessário. Isso mantém logo e rodapé inteiros. */
   .startup-splash-art{
-    position:absolute;inset:0;z-index:1;width:100%;height:100%;max-height:none;
-    aspect-ratio:auto;display:block;filter:none;
+    position:absolute;left:50%;top:50%;
+    width:max(100vw,calc(100dvh * 0.56280));
+    height:max(100dvh,calc(100vw * 1.77689));
+    max-width:none;max-height:none;aspect-ratio:941 / 1672;
+    transform:translate(-50%,-50%);display:block;filter:none;z-index:1;
   }
   .startup-splash-art picture,.startup-splash-art img{
     display:block;width:100%;height:100%;
   }
-  .startup-splash-art img{
-    object-fit:cover;object-position:center center;
-    image-rendering:auto;
-  }
+  .startup-splash-art img{object-fit:fill;object-position:center center;image-rendering:auto}
   .startup-splash-status{display:none}
+  /* Esta posição usa coordenadas proporcionais ao próprio cartaz, não ao viewport.
+     Assim o indicador acompanha a arte mesmo em celulares mais estreitos/altos. */
   .startup-splash-progress{
-    display:block;position:absolute;z-index:4;left:4%;top:81.0%;width:92%;height:24px;
-    pointer-events:none;
+    display:block;position:absolute;z-index:4;
+    left:10.0%;top:81.15%;width:81.3%;height:3.05%;
+    margin:0;padding:0;pointer-events:none;
   }
   .startup-splash-progress-track{
-    position:absolute;left:0;top:0;width:89%;height:22px;box-sizing:border-box;
+    position:absolute;left:0;top:0;width:84.8%;height:100%;box-sizing:border-box;
     border:2px solid #d89128;border-radius:999px;
-    background:linear-gradient(180deg,rgba(20,8,3,.98),rgba(43,20,7,.98));
+    background:linear-gradient(180deg,rgba(14,6,3,.98),rgba(42,18,6,.98));
     box-shadow:0 0 7px rgba(255,165,43,.32),inset 0 1px 3px rgba(0,0,0,.9);
     overflow:hidden;
   }
   .startup-splash-progress-fill{
-    position:absolute;left:3px;top:3px;bottom:3px;width:8%;
-    border-radius:999px;
+    position:absolute;left:3px;top:3px;bottom:3px;width:calc(10% - 6px);
+    min-width:5px;border-radius:999px;
     background:linear-gradient(180deg,#fff0a8 0%,#ffd24b 30%,#ff9d12 100%);
     box-shadow:0 0 9px rgba(255,183,45,.88),inset 0 1px 2px rgba(255,255,255,.7);
     transition:width .28s ease-out;
   }
   .startup-splash-progress-value{
-    position:absolute;left:90%;top:0;width:10%;height:22px;
-    display:flex;align-items:center;justify-content:flex-start;
-    color:#f2ad28;font:600 14px/1 Arial,sans-serif;
-    text-shadow:0 1px 4px #160704;font-variant-numeric:tabular-nums;
+    position:absolute;left:87.1%;top:0;width:12.5%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    color:#f2ad28;font:700 clamp(12px,3.8vw,16px)/1 Arial,sans-serif;
+    font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #160704;
+    white-space:nowrap;
   }
 }
-@media(max-width:380px){
-  .startup-splash-progress{top:80.9%}
-  .startup-splash-progress-value{font-size:13px}
-}
 @media(prefers-reduced-motion:reduce){
+  .startup-splash{transition:none}
   .startup-splash-progress-fill{transition:none}
 }

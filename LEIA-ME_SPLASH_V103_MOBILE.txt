@@ -1,0 +1,35 @@
+VERSOS & NARRATIVAS — SPLASH MOBILE V103
+
+ESCOPO
+- Atualização exclusiva da abertura em celulares (mobile).
+- A versão desktop permanece como estava.
+
+COMPOSIÇÃO
+- Usa a arte vertical aprovada pelo usuário: biblioteca histórica, estantes, iluminação quente, portas abertas e livro aberto sobre a mesa.
+- Mantém a identidade visual e os elementos da imagem aprovada.
+- O livro e as portas permanecem na posição da composição aprovada; não foi adicionada uma virada de página artificial.
+- A barra de progresso foi retirada da imagem estática e reconstruída como elemento HTML, para acompanhar a inicialização real do app.
+- A mensagem “Preparando sua biblioteca...” permanece integrada à arte aprovada.
+
+FUNCIONAMENTO
+- O progresso começa em 10%, avança durante a restauração da sessão e chega a 100% quando a restauração e o tempo mínimo de abertura terminam.
+- A splash desaparece suavemente e revela o fluxo de entrada já existente.
+- O palco preserva a proporção original da arte e recorta apenas as laterais quando necessário, mantendo cabeçalho e rodapé visíveis em diferentes celulares.
+- Cache do Service Worker atualizado para V103.
+
+ARQUIVOS PARA O GITHUB
+1. index.html
+2. style.css
+3. app.js
+4. sw.js
+5. assets/scenes/versos-splash-mobile-v103.webp
+
+PUBLICAÇÃO
+- Extraia o ZIP na raiz do repositório.
+- Preserve as pastas e substitua os arquivos correspondentes.
+- Faça commit e aguarde a publicação pelo GitHub Pages.
+- No celular, feche o PWA/navegador por completo e abra novamente para ativar o cache V103.
+
+BACKEND
+- Não alterar Google Apps Script, planilha, credenciais, usuários ou sessões.
+- Atualização somente do frontend.
