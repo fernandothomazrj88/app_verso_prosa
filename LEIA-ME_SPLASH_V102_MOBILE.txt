@@ -1,0 +1,29 @@
+VERSOS & NARRATIVAS — SPLASH MOBILE V102
+
+ESCOPO
+- Esta atualização altera somente a tela de carregamento em celulares.
+- A versão desktop não foi redesenhada nesta etapa.
+
+ALTERAÇÕES
+- O cabeçalho superior agora corresponde à referência enviada: símbolo do livro com pena, nome “Versos & Narrativas” e subtítulo “Biblioteca Literária”.
+- A composição mobile permanece em uma única arte vertical, de ponta a ponta.
+- Removida a folha artificial feita em CSS que ficava sobre a página já ilustrada e causava um movimento duplicado/estranho.
+- A página permanece na posição ilustrada; esta atualização não tenta simular outra virada artificial.
+- A barra de progresso continua sendo controlada pelo aplicativo e acompanha a restauração da sessão.
+- Cache do Service Worker atualizado para V102.
+
+ARQUIVOS PARA O GITHUB
+1. index.html
+2. style.css
+3. sw.js
+4. assets/scenes/versos-splash-mobile-v102.webp
+
+PUBLICAÇÃO
+- Extraia o ZIP na raiz do repositório.
+- Mantenha a estrutura de pastas e substitua os arquivos correspondentes.
+- Faça commit e aguarde a publicação pelo GitHub Pages.
+- No celular, feche o PWA/navegador por completo e abra novamente para ativar o cache V102.
+
+BACKEND
+- Não alterar Google Apps Script, planilha, credenciais, usuários ou sessões.
+- Esta atualização é somente do frontend.

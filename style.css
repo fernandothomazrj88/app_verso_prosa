@@ -7922,9 +7922,9 @@ img { max-width: 100%; }
 }
 
 
-/* V101 MOBILE: uma única composição vertical, sem cartão central, barras vazias ou logo separado. */
+/* V102 MOBILE: cabeçalho incorporado à arte final; removida a folha artificial sobreposta. */
 .startup-splash-progress{display:none}
-.startup-splash-page-turn{display:none}
+.startup-splash-page-turn{display:none!important}
 @media(max-width:699px){
   .startup-splash{
     inset:0;width:100%;height:100vh;height:100dvh;min-height:100svh;
@@ -7966,29 +7966,7 @@ img { max-width: 100%; }
     position:absolute;left:90%;top:0;width:10%;height:22px;
     display:flex;align-items:center;justify-content:flex-start;
     color:#f2ad28;font:600 14px/1 Arial,sans-serif;
-    text-shadow:0 1px 4px #160704;
-    font-variant-numeric:tabular-nums;
-  }
-  /* A second fine page edge adds motion to the lifted page in the illustration. */
-  .startup-splash-page-turn{
-    display:block;position:absolute;z-index:2;left:49.5%;top:46.8%;
-    width:21%;height:16%;transform-origin:2% 92%;
-    clip-path:polygon(2% 92%,13% 5%,100% 0,93% 100%);
-    background:linear-gradient(100deg,#b77a2d 0%,#fff0c0 27%,#f9dfa0 62%,#be8337 100%);
-    box-shadow:2px 0 12px rgba(255,188,76,.35);
-    opacity:.78;backface-visibility:visible;
-    animation:startup-mobile-page-turn 2.9s cubic-bezier(.45,.02,.42,.98) infinite;
-  }
-  .startup-splash-page-turn::after{
-    content:"";position:absolute;inset:9% 12% 12% 18%;
-    background:repeating-linear-gradient(180deg,rgba(123,74,26,.22) 0 1px,transparent 1px 8px);
-    opacity:.35;transform:skewY(-7deg);
-  }
-  @keyframes startup-mobile-page-turn{
-    0%,14%{transform:perspective(700px) rotateY(0deg) rotateZ(-2deg) scaleX(1);opacity:.78}
-    48%{transform:perspective(700px) rotateY(-78deg) rotateZ(-8deg) scaleX(.88);opacity:.98}
-    72%{transform:perspective(700px) rotateY(-158deg) rotateZ(-3deg) scaleX(.72);opacity:.5}
-    100%{transform:perspective(700px) rotateY(-180deg) rotateZ(0deg) scaleX(.2);opacity:0}
+    text-shadow:0 1px 4px #160704;font-variant-numeric:tabular-nums;
   }
 }
 @media(max-width:380px){
@@ -7996,6 +7974,5 @@ img { max-width: 100%; }
   .startup-splash-progress-value{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){
-  .startup-splash-page-turn{display:none!important}
   .startup-splash-progress-fill{transition:none}
 }
