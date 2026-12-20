@@ -3787,7 +3787,7 @@ img { max-width: 100%; }
   }
   #login .login-bottom-scene {
     height: 38% !important;
-    background-size: auto 100% !important;
+    background-size: 100% 100% !important;
     background-position: center bottom !important;
     background-color: #100703 !important;
   }
@@ -3927,7 +3927,7 @@ img { max-width: 100%; }
   #login .login-forgot { top: 66.1% !important; }
   #login .login-bottom-scene {
     height: 29% !important;
-    background-size: auto 100% !important;
+    background-size: 100% 100% !important;
     background-position: center bottom !important;
   }
 }
@@ -3952,7 +3952,7 @@ img { max-width: 100%; }
   #login .login-error { top: 65.5% !important; }
   #login .login-bottom-scene {
     height: 35% !important;
-    background-size: auto 100% !important;
+    background-size: 100% 100% !important;
     background-position: center bottom !important;
   }
 }
@@ -7977,4 +7977,433 @@ img { max-width: 100%; }
 @media(prefers-reduced-motion:reduce){
   .startup-splash{transition:none}
   .startup-splash-progress-fill{transition:none}
+}
+
+/* V104 MOBILE — abertura em camadas, inspirada no layout mobile do C.A.R.A. */
+.startup-splash-mobile{display:none}
+.startup-splash-desktop{display:contents}
+
+@media(max-width:699px){
+  .startup-splash{
+    position:fixed;inset:0;z-index:100000;
+    display:flex;align-items:stretch;justify-content:stretch;
+    width:100%;height:100vh;height:100dvh;min-height:100svh;
+    overflow:hidden;padding:0;border:0;margin:0;
+    background:#100703;
+  }
+  .startup-splash::before{
+    content:"";position:absolute;inset:-18px;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(180deg,rgba(13,5,2,.80),rgba(16,6,2,.62) 46%,rgba(11,4,2,.92)),
+      url("./assets/scenes/versos-splash-mobile-bg-v104.webp");
+    background-size:cover;background-position:center center;
+    filter:blur(11px) saturate(.88);opacity:.92;
+  }
+  .startup-splash::after{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 42%,rgba(151,80,20,.18),transparent 53%),
+      linear-gradient(90deg,rgba(0,0,0,.22),transparent 16% 84%,rgba(0,0,0,.22));
+  }
+  .startup-splash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+  .startup-splash-desktop{display:none!important}
+  .startup-splash-mobile{
+    position:relative;z-index:1;display:flex;flex:1 1 auto;
+    width:100%;height:100%;min-height:0;box-sizing:border-box;
+    flex-direction:column;align-items:center;justify-content:space-evenly;
+    gap:clamp(8px,1.4svh,14px);
+    padding-top:max(12px,env(safe-area-inset-top));
+    padding-right:0;
+    padding-bottom:max(12px,env(safe-area-inset-bottom));
+    padding-left:0;
+  }
+  .startup-splash-mobile-brand{
+    display:block;flex:0 1 auto;width:min(88vw,390px);height:auto;
+    max-height:20svh;object-fit:contain;
+    filter:drop-shadow(0 4px 12px rgba(0,0,0,.7));
+  }
+  .startup-splash-mobile-scene{
+    position:relative;flex:0 1 auto;width:100%;max-width:520px;
+    height:clamp(190px,29svh,275px);overflow:hidden;
+    background:rgba(16,6,2,.25);
+    box-shadow:0 16px 26px rgba(0,0,0,.30),0 0 25px rgba(203,125,38,.12);
+    -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 5%,#000 95%,transparent 100%);
+    mask-image:linear-gradient(180deg,transparent 0%,#000 5%,#000 95%,transparent 100%);
+  }
+  .startup-splash-mobile-scene picture,
+  .startup-splash-mobile-scene img{
+    display:block;width:100%;height:100%;
+  }
+  .startup-splash-mobile-scene img{
+    object-fit:cover;object-position:center center;
+    image-rendering:auto;
+  }
+  .startup-splash-mobile-status{
+    flex:0 0 auto;margin:0 12px 1px;text-align:center;
+    color:#f0dfbb;font-family:'Cormorant Garamond',Georgia,serif;
+    font-size:clamp(19px,5.2vw,24px);font-style:italic;font-weight:600;
+    line-height:1.05;letter-spacing:.15px;
+    text-shadow:0 2px 8px #000,0 0 13px rgba(231,170,77,.2);
+  }
+  .startup-splash-mobile-progress{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    gap:12px;width:min(82vw,370px);height:27px;margin:0;
+  }
+  .startup-splash-mobile-progress-track{
+    position:relative;display:block;flex:1 1 auto;min-width:0;height:16px;
+    box-sizing:border-box;padding:3px;overflow:hidden;
+    border:1px solid #d89a3e;border-radius:999px;
+    background:linear-gradient(180deg,rgba(16,6,3,.96),rgba(48,21,7,.96));
+    box-shadow:0 0 8px rgba(255,173,54,.32),inset 0 1px 4px rgba(0,0,0,.9);
+  }
+  .startup-splash-mobile-progress-fill{
+    display:block;width:0%;height:100%;min-width:0;border-radius:999px;
+    background:linear-gradient(180deg,#fff4c7 0%,#ffd75c 34%,#f8a51d 100%);
+    box-shadow:0 0 9px rgba(255,190,65,.8),inset 0 1px 2px rgba(255,255,255,.75);
+    transition:width .36s ease-out;
+  }
+  .startup-splash-mobile-progress-value{
+    flex:0 0 38px;min-width:38px;text-align:left;
+    color:#efbd64;font:700 14px/1 Arial,sans-serif;
+    font-variant-numeric:tabular-nums;text-shadow:0 1px 5px #000;
+  }
+  .startup-splash-mobile-modules{
+    flex:0 0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:clamp(6px,2vw,9px);width:min(84vw,400px);align-items:center;
+    margin:2px 0 0;
+  }
+  .startup-splash-mobile-module{
+    display:grid;place-items:center;width:100%;aspect-ratio:1/1;
+    max-height:54px;box-sizing:border-box;
+    border:1px solid rgba(214,158,73,.86);border-radius:12px;
+    color:#f3d69b;
+    background:linear-gradient(145deg,rgba(42,20,9,.9),rgba(13,6,3,.95));
+    box-shadow:0 0 10px rgba(214,144,49,.22),inset 0 0 10px rgba(212,153,70,.08);
+  }
+  .startup-splash-mobile-module svg{
+    display:block;width:54%;height:54%;fill:none;stroke:currentColor;
+    stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .startup-splash-mobile-ornament{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    gap:13px;width:min(70vw,280px);height:25px;margin:0;
+    color:#d4a14c;opacity:.95;
+  }
+  .startup-splash-mobile-ornament span{
+    display:block;flex:1 1 auto;height:1px;
+    background:linear-gradient(90deg,transparent,#d89a3e 48%,#f4d58d 100%);
+  }
+  .startup-splash-mobile-ornament span:last-child{
+    transform:scaleX(-1);
+  }
+  .startup-splash-mobile-ornament svg{
+    width:26px;height:26px;fill:none;stroke:currentColor;
+    stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .startup-splash-mobile-progress-fill{transition:none}
+  .startup-splash-mobile-module{box-shadow:none}
+}
+
+@media(max-width:699px){
+  .startup-splash-mobile-brand{
+    display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;
+    width:100%;max-height:none;height:auto;text-align:center;
+    filter:drop-shadow(0 4px 12px rgba(0,0,0,.65));
+  }
+  .startup-splash-mobile-logo{
+    display:block;width:clamp(100px,28vw,145px);height:auto;max-height:14svh;
+    object-fit:contain;margin:0 auto -3px;
+  }
+  .startup-splash-mobile-wordmark{
+    color:#f1dfbd;font-family:'Cormorant Garamond',Georgia,serif;
+    font-size:clamp(31px,8.4vw,39px);font-weight:600;line-height:.96;
+    letter-spacing:-.55px;text-align:center;white-space:nowrap;
+    text-shadow:0 2px 7px #000,0 0 14px rgba(229,176,91,.16);
+  }
+  .startup-splash-mobile-wordmark span{color:#dfaa54}
+  .startup-splash-mobile-subtitle{
+    margin-top:6px;color:#d9bd87;font-family:'Lora',Georgia,serif;
+    font-size:clamp(10px,2.8vw,12px);font-weight:500;line-height:1.1;
+    letter-spacing:.22em;text-transform:uppercase;text-align:center;
+    text-shadow:0 1px 5px #000;
+  }
+}
+
+
+/* V105 MOBILE — uma única composição vertical, logo oficial e carregamento real. */
+@media (max-width:699px) {
+  .startup-splash {
+    position:fixed !important; inset:0 !important; z-index:100000 !important;
+    display:block !important; width:100% !important; height:100vh !important;
+    height:100dvh !important; min-height:100svh !important; overflow:hidden !important;
+    margin:0 !important; padding:0 !important; border:0 !important;
+    background:#160904 !important; opacity:1; visibility:visible;
+  }
+  .startup-splash::before, .startup-splash::after { display:none !important; content:none !important; }
+  .startup-splash-desktop { display:none !important; }
+  .startup-splash-mobile {
+    position:absolute !important; inset:0 !important; z-index:1 !important;
+    display:block !important; width:100% !important; height:100% !important;
+    min-height:100% !important; margin:0 !important; padding:0 !important;
+    overflow:hidden !important; box-sizing:border-box !important;
+    background-image:url("./assets/scenes/versos-splash-mobile-v105.webp");
+    background-position:center center; background-size:100% 100%; background-repeat:no-repeat;
+  }
+  .startup-splash-mobile-brand {
+    position:absolute !important; z-index:3 !important;
+    left:50% !important; top:max(8px,env(safe-area-inset-top)) !important;
+    transform:translateX(-50%) !important;
+    display:flex !important; flex-direction:column !important; align-items:center !important;
+    justify-content:flex-start !important; width:min(76vw,340px) !important;
+    height:auto !important; max-height:22svh !important; margin:0 !important;
+    filter:drop-shadow(0 3px 10px rgba(0,0,0,.62)) !important;
+  }
+  .startup-splash-mobile-logo {
+    display:block !important; width:100% !important; height:auto !important;
+    max-width:100% !important; max-height:22svh !important; object-fit:contain !important;
+    margin:0 !important;
+  }
+  .startup-splash-mobile-wordmark, .startup-splash-mobile-subtitle { display:none !important; }
+  .startup-splash-mobile-status {
+    position:absolute !important; z-index:4 !important;
+    left:8px !important; right:8px !important; top:76.9% !important;
+    transform:translateY(-50%) !important; flex:none !important;
+    margin:0 !important; padding:0 !important; text-align:center !important;
+    color:#f1dfbd !important; font-family:'Cormorant Garamond',Georgia,serif !important;
+    font-size:clamp(18px,5.25vw,23px) !important; font-style:italic !important;
+    font-weight:600 !important; line-height:1.1 !important; letter-spacing:.1px !important;
+    white-space:nowrap !important; text-shadow:0 2px 8px #120602,0 0 12px rgba(222,164,79,.18) !important;
+    animation:none !important;
+  }
+  .startup-splash-mobile-progress {
+    position:absolute !important; z-index:4 !important;
+    left:9.5% !important; top:81.2% !important; transform:none !important;
+    display:flex !important; align-items:center !important; justify-content:center !important;
+    gap:7px !important; width:81% !important; height:20px !important;
+    margin:0 !important; padding:0 !important;
+  }
+  .startup-splash-mobile-progress-track {
+    position:relative !important; display:block !important; flex:1 1 auto !important;
+    min-width:0 !important; height:15px !important; padding:2px !important;
+    box-sizing:border-box !important; overflow:hidden !important;
+    border:1.5px solid #d99a3c !important; border-radius:999px !important;
+    background:linear-gradient(180deg,rgba(17,7,3,.98),rgba(47,20,7,.98)) !important;
+    box-shadow:0 0 8px rgba(255,174,52,.28),inset 0 1px 3px rgba(0,0,0,.9) !important;
+  }
+  .startup-splash-mobile-progress-fill {
+    display:block !important; width:0%; height:100%; min-width:0;
+    border-radius:999px !important;
+    background:linear-gradient(180deg,#fff1b5 0%,#ffd65b 38%,#e99a22 100%) !important;
+    box-shadow:0 0 8px rgba(255,190,65,.8),inset 0 1px 2px rgba(255,255,255,.68) !important;
+    transition:width .32s ease-out !important;
+  }
+  .startup-splash-mobile-progress-value {
+    flex:0 0 31px !important; min-width:31px !important; width:31px !important;
+    color:#efbd64 !important; font:700 11px/1 Arial,sans-serif !important;
+    text-align:left !important; font-variant-numeric:tabular-nums !important;
+    text-shadow:0 1px 4px #100501 !important; white-space:nowrap !important;
+  }
+  .startup-splash-mobile-modules {
+    position:absolute !important; z-index:4 !important;
+    left:50% !important; top:88.1% !important; transform:translateX(-50%) !important;
+    display:grid !important; grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+    align-items:center !important; gap:clamp(5px,2.1vw,9px) !important;
+    width:min(82vw,365px) !important; margin:0 !important; padding:0 !important;
+  }
+  .startup-splash-mobile-module {
+    display:grid !important; place-items:center !important;
+    width:100% !important; aspect-ratio:1/1 !important; max-height:48px !important;
+    box-sizing:border-box !important; border:1px solid rgba(209,155,69,.82) !important;
+    border-radius:10px !important; color:#f0d6a0 !important;
+    background:linear-gradient(145deg,rgba(41,20,9,.84),rgba(13,6,3,.94)) !important;
+    box-shadow:0 0 9px rgba(214,144,49,.16),inset 0 0 8px rgba(212,153,70,.06) !important;
+  }
+  .startup-splash-mobile-module svg {
+    display:block !important; width:55% !important; height:55% !important;
+    fill:none !important; stroke:currentColor !important; stroke-width:1.55 !important;
+    stroke-linecap:round !important; stroke-linejoin:round !important;
+  }
+  .startup-splash-mobile-ornament {
+    position:absolute !important; z-index:3 !important;
+    left:50% !important; bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px)) !important;
+    transform:translateX(-50%) !important; display:flex !important;
+    align-items:center !important; justify-content:center !important;
+    gap:12px !important; width:min(54vw,230px) !important; height:19px !important;
+    margin:0 !important; color:#c99643 !important; opacity:.9 !important;
+  }
+  .startup-splash-mobile-ornament span {
+    display:block !important; flex:1 1 auto !important; height:1px !important;
+    background:linear-gradient(90deg,transparent,#c99643 52%,#e4bd73 100%) !important;
+  }
+  .startup-splash-mobile-ornament span:last-child { transform:scaleX(-1) !important; }
+  .startup-splash-mobile-ornament svg {
+    display:block !important; width:20px !important; height:20px !important;
+    fill:none !important; stroke:currentColor !important; stroke-width:1.35 !important;
+    stroke-linecap:round !important; stroke-linejoin:round !important;
+  }
+  .startup-splash.is-leaving { opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .startup-splash-mobile-progress-fill { transition:none !important; }
+}
+
+
+/* V106 MOBILE — usa literalmente a arte vertical aprovada pelo usuário.
+   Não sobrepõe logo, texto, cenário ou ornamentos; só acrescenta a barra dinâmica. */
+@media (max-width: 699px) {
+  #startupSplash.startup-splash {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 100000 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 100svh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    background: #160804 !important;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .65s ease, visibility .65s ease;
+  }
+
+  #startupSplash.startup-splash::before,
+  #startupSplash.startup-splash::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  #startupSplash .startup-splash-desktop {
+    display: none !important;
+  }
+
+  #startupSplash .startup-splash-mobile {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    background-color: #160804 !important;
+    background-image: url("./assets/scenes/versos-splash-mobile-v103.webp") !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    /* Usa toda a arte enviada na tela mobile, sem recortar logo, livro ou ornamentos. */
+    background-size: 100% 100% !important;
+  }
+
+  /* A arte já contém a logo completa, a frase e o ornamento inferior.
+     Nenhum desses elementos é reconstruído ou repetido em HTML. */
+  #startupSplash .startup-splash-mobile-brand,
+  #startupSplash .startup-splash-mobile-status,
+  #startupSplash .startup-splash-mobile-modules,
+  #startupSplash .startup-splash-mobile-ornament {
+    display: none !important;
+  }
+
+  #startupSplash .startup-splash-mobile-progress {
+    position: absolute !important;
+    z-index: 5 !important;
+    left: 13% !important;
+    top: 81.3% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    width: 74% !important;
+    height: 18px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    pointer-events: none !important;
+  }
+
+  #startupSplash .startup-splash-mobile-progress-track {
+    position: relative !important;
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    height: 13px !important;
+    padding: 2px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    border: 1px solid #d99b43 !important;
+    border-radius: 999px !important;
+    background: linear-gradient(180deg, rgba(17,7,3,.98), rgba(47,20,7,.98)) !important;
+    box-shadow: 0 0 7px rgba(255,174,52,.28), inset 0 1px 3px rgba(0,0,0,.9) !important;
+  }
+
+  #startupSplash .startup-splash-mobile-progress-fill {
+    display: block !important;
+    width: 0%;
+    min-width: 0 !important;
+    height: 100% !important;
+    border-radius: 999px !important;
+    background: linear-gradient(180deg, #fff1b5 0%, #ffd65b 38%, #e99a22 100%) !important;
+    box-shadow: 0 0 8px rgba(255,190,65,.78), inset 0 1px 2px rgba(255,255,255,.68) !important;
+    transition: width .34s ease-out !important;
+  }
+
+  #startupSplash .startup-splash-mobile-progress-value {
+    display: block !important;
+    flex: 0 0 31px !important;
+    width: 31px !important;
+    min-width: 31px !important;
+    color: #efbd64 !important;
+    font: 700 11px/1 Arial, sans-serif !important;
+    font-variant-numeric: tabular-nums !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+    text-shadow: 0 1px 4px #100501 !important;
+  }
+
+  #startupSplash.startup-splash.is-leaving {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #startupSplash.startup-splash { transition: none !important; }
+  #startupSplash .startup-splash-mobile-progress-fill { transition: none !important; }
+}
+
+
+/* V107 MOBILE MOTION — animação em tela inteira composta sobre a arte original V103. */
+@media (max-width: 699px) {
+  #startupSplash .startup-splash-mobile-motion {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 2 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: fill !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    -webkit-user-drag: none !important;
+  }
+  #startupSplash .startup-splash-mobile-progress {
+    z-index: 5 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #startupSplash .startup-splash-mobile-motion { display: none !important; }
 }

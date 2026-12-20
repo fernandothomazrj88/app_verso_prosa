@@ -1002,7 +1002,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         author.textContent = book.autor || 'Autor não informado';
         copy.append(title, author);
         cover.append(mark, shade, copy);
-      }, { once: true });
+      });
     });
   }
 
@@ -2699,26 +2699,52 @@ document.addEventListener('DOMContentLoaded', async () => {
     toast('O recurso “' + button.dataset.studio + '” será desenvolvido na próxima etapa do ateliê.');
   }));
 
-  // Abertura V103 mobile: progresso visual durante a restauração real da sessão.
-  // O indicador começa em 10%, avança até 92% durante a preparação e só completa quando a sessão e o tempo mínimo terminam.
+  // Abertura mobile V107: arte original vertical, animação em duas etapas e barra dinâmica.
+  // O progresso avança com calma, fica limitado a 92% e só completa após a restauração da sessão.
   const startupSplash = $('#startupSplash');
   const startupProgressTrack = $('#startupSplashProgressTrack');
   const startupProgressFill = $('#startupSplashProgressFill');
   const startupProgressValue = $('#startupSplashProgressValue');
-  let startupProgress = 10;
+  const isMobileStartup = window.matchMedia?.('(max-width: 699px)').matches || false;
+  let startupProgress = isMobileStartup ? 0 : 10;
   const setStartupProgress = value => {
     startupProgress = Math.max(0, Math.min(100, Math.round(value)));
-    if (startupProgressFill) startupProgressFill.style.width = `calc(${startupProgress}% - 6px)`;
+    if (startupProgressFill) startupProgressFill.style.width = `${startupProgress}%`;
     if (startupProgressValue) startupProgressValue.textContent = `${startupProgress}%`;
     if (startupProgressTrack) startupProgressTrack.setAttribute('aria-valuenow', String(startupProgress));
   };
   setStartupProgress(startupProgress);
+
+  // V107 mobile: portas abrem uma única vez; depois, somente as páginas continuam virando.
+  // Os GIFs já incluem a arte original completa como base, mantendo logo, frase e ornamentos intactos.
+  const startupSceneMotion = $('#startupSplashSceneMotion');
+  const prefersReducedStartupMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
+  const doorAnimationDuration = 5600; // soma dos cinco quadros da abertura das portas
+  const pageAnimationUrl = './assets/scenes/versos-splash-pages-mobile-v107.gif';
+  if (isMobileStartup && startupSceneMotion && !prefersReducedStartupMotion) {
+    const preloadPageAnimation = new Image();
+    preloadPageAnimation.src = pageAnimationUrl;
+    startupSceneMotion.addEventListener('error', () => {
+      startupSceneMotion.hidden = true;
+    });
+    window.setTimeout(() => {
+      if (!startupSplash || startupSplash.classList.contains('is-leaving') || startupSplash.hidden) return;
+      startupSceneMotion.src = pageAnimationUrl;
+      startupSceneMotion.classList.add('is-page-turning');
+    }, doorAnimationDuration);
+  } else if (startupSceneMotion) {
+    startupSceneMotion.hidden = true;
+  }
+
   const startupProgressTimer = window.setInterval(() => {
     if (startupProgress >= 92) return;
-    const step = startupProgress < 42 ? 5 : startupProgress < 72 ? 2 : 1;
+    const step = isMobileStartup
+      ? (startupProgress < 48 ? 3 : 2)
+      : (startupProgress < 42 ? 5 : startupProgress < 72 ? 2 : 1);
     setStartupProgress(Math.min(92, startupProgress + step));
-  }, 230);
-  const minimumSplashTime = new Promise(resolve => setTimeout(resolve, 3300));
+  }, isMobileStartup ? 280 : 230);
+  // Mobile: apresentação mais calma; a tela só termina quando a sessão for restaurada e o mínimo cumprido.
+  const minimumSplashTime = new Promise(resolve => setTimeout(resolve, isMobileStartup ? 11200 : 3300));
   Promise.allSettled([restoreSession(), minimumSplashTime]).then(() => {
     window.clearInterval(startupProgressTimer);
     setStartupProgress(100);

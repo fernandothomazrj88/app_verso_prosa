@@ -9,7 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Versos & Narrativas">
 <link rel="manifest" href="./manifest.json">
-<link rel="preload" as="image" href="./assets/scenes/versos-splash-mobile-v103.webp" media="(max-width: 699px)" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/scenes/versos-splash-doors-open-mobile-v107.gif" media="(max-width: 699px)" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/scenes/versos-splash-pages-mobile-v107.gif" media="(max-width: 699px)">
+<link rel="preload" as="image" href="./assets/scenes/versos-splash-mobile-v103.webp" media="(max-width: 699px) and (prefers-reduced-motion: reduce)">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
 <meta name="description" content="Versos & Narrativas — uma biblioteca particular para duas jornadas de leitura.">
@@ -17,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=splash-v103-mobile">
+<link rel="stylesheet" href="./style.css?v=splash-v107-motion">
 <link rel="stylesheet" href="./modules/estante/estante.css?v=95">
 <link rel="stylesheet" href="./modules/adicionar-livro/adicionar-livro.css?v=81">
 <link rel="stylesheet" href="./modules/descobrir/descobrir.css?v=81">
@@ -49,20 +51,31 @@
   <symbol id="vp-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
 </svg>
 <section id="startupSplash" class="startup-splash" aria-label="Preparando sua biblioteca" aria-live="polite">
-  <div class="startup-splash-art">
-    <picture>
-      <source media="(max-width: 699px)" srcset="./assets/scenes/versos-splash-mobile-v103.webp">
-      <source media="(prefers-reduced-motion: reduce)" srcset="./assets/scenes/versos-loading-book-poster-v96.png">
-      <img src="./assets/scenes/versos-loading-book-v96.gif" alt="Uma biblioteca histórica com as portas abertas e um livro sobre a mesa" fetchpriority="high" decoding="async">
-    </picture>
-    <div class="startup-splash-progress" aria-hidden="false">
-      <div id="startupSplashProgressTrack" class="startup-splash-progress-track" role="progressbar" aria-label="Carregamento do aplicativo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10">
-        <span id="startupSplashProgressFill" class="startup-splash-progress-fill" style="width:calc(10% - 6px)"></span>
+  <!-- MOBILE V107: GIF de tela inteira preserva a arte aprovada; barra em HTML acompanha a restauração. -->
+  <div class="startup-splash-mobile">
+    <img id="startupSplashSceneMotion" class="startup-splash-mobile-motion"
+      src="./assets/scenes/versos-splash-doors-open-mobile-v107.gif"
+      alt="" aria-hidden="true" decoding="async" fetchpriority="high">
+    <div class="startup-splash-mobile-progress" aria-label="Preparando sua biblioteca">
+      <div id="startupSplashProgressTrack" class="startup-splash-mobile-progress-track"
+        role="progressbar" aria-label="Preparação do aplicativo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="startupSplashProgressFill" class="startup-splash-mobile-progress-fill" style="width:0%"></span>
       </div>
-      <span id="startupSplashProgressValue" class="startup-splash-progress-value">10%</span>
+      <span id="startupSplashProgressValue" class="startup-splash-mobile-progress-value">0%</span>
     </div>
   </div>
-  <p class="startup-splash-status">Preparando sua biblioteca...</p>
+
+  <!-- Mantém a abertura desktop existente; esta etapa altera somente o mobile. -->
+  <div class="startup-splash-desktop">
+    <div class="startup-splash-art">
+      <picture>
+        <source media="(min-width: 700px) and (prefers-reduced-motion: reduce)" srcset="./assets/scenes/versos-loading-book-poster-v96.png">
+        <source media="(min-width: 700px)" srcset="./assets/scenes/versos-loading-book-v96.gif">
+        <img src="./assets/scenes/versos-loading-book-poster-v96.png" alt="Uma biblioteca histórica com as portas abertas e um livro sobre a mesa" loading="lazy" decoding="async">
+      </picture>
+    </div>
+    <p class="startup-splash-status">Preparando sua biblioteca...</p>
+  </div>
 </section>
 <section id="welcome" class="welcome-screen" aria-label="Entrada de Versos & Narrativas">
   <div class="welcome-art" aria-hidden="true">
@@ -174,7 +187,7 @@
 <div id="overlayModuleHost"></div>
 <div id="toast" class="toast" role="status"></div>
 <script src="./modules/module-loader.js?v=modular-v93"></script>
-<script src="./app.js?v=splash-v103-mobile"></script>
+<script src="./app.js?v=splash-v107-motion"></script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));}</script>
 </body>
 </html>
